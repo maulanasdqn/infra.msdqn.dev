@@ -78,7 +78,7 @@
   system.defaults.NSGlobalDomain = {
     KeyRepeat = 1;
     InitialKeyRepeat = 10;
-    _HIHideMenuBar = true;
+    _HIHideMenuBar = false;
   };
 
   launchd.user.agents = lib.mkIf enableAggressiveTweaks {

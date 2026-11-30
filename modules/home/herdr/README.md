@@ -3,6 +3,16 @@
 Agent-aware terminal multiplexer written in Rust. Runs alongside tmux — both
 are installed; use whichever fits the task.
 
+## Desktop app
+
+The native macOS app (`Herdr.app`) is not in nixpkgs. It comes from the Homebrew
+cask `herdr-app`, declared in `../../darwin/homebrew/default.nix`. The cask
+also links a `herdr-app` binary into the Homebrew prefix. The CLI in this
+module (`pkgs.herdr`) is separate and keeps its own config here.
+
+The app updates itself. Homebrew only installs it; a newer cask needs a
+`nix flake update homebrew-cask`.
+
 ## Config
 
 `~/.config/herdr/config.toml` is written declaratively by home-manager. Edits

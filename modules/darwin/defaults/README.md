@@ -5,6 +5,7 @@
 | File | Scope |
 |---|---|
 | `global.nix` | UI/UX defaults applied everywhere |
+| `dock.nix` | Dock layout |
 | `performance.nix` | Whole-machine performance daemons — single-owner only |
 
 `performance.nix` is imported unconditionally; its daemons are gated by
@@ -39,6 +40,17 @@ iCloud photo processing (`cloudphotod`), contextual data collection
 `diagnosticextensionsd`, `ReportCrash`), and hearing accessibility
 (`accessibility.heard`). Errors are discarded because some labels do not exist
 on every macOS release.
+
+## Stock desktop: Dock and menu bar
+
+There is no tiling window manager or custom status bar. AeroSpace and
+SketchyBar were removed, so the stock menu bar and Dock are back.
+
+`_HIHideMenuBar` is set to `false`, not deleted. nix-darwin never resets a
+key it stops managing, so dropping the line would leave the menu bar hidden.
+`dock.nix` does the same for the Dock: it sets visible values for `autohide`,
+`autohide-delay`, `tilesize` and `static-only`, which the old setup used to
+hide the Dock. `persistent-apps` is not managed, so pin Dock apps by hand.
 
 ## performance.nix
 

@@ -12,8 +12,6 @@
     ./fonts
     ./homebrew
     ./services
-    ./aerospace
-    ./sketchybar
     ./android.nix
   ];
 

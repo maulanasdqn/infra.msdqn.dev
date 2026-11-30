@@ -8,8 +8,6 @@ nix-darwin configuration, split by concern.
 | `system/` | System-level settings, single-owner tweaks |
 | `homebrew/` | Homebrew integration |
 | `services/` | LaunchDaemons (PostgreSQL) |
-| `aerospace/` | AeroSpace tiling WM |
-| `sketchybar/` | Status bar |
 
 ## `enableAggressiveTweaks`
 

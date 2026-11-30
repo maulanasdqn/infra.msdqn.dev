@@ -136,7 +136,6 @@
 
       darwinBaseSpecialArgs = {
         username = config.darwinUsername;
-        enableTilingWM = config.darwinEnableTilingWM;
         inherit
           nixvim
           nixpkgs-stable

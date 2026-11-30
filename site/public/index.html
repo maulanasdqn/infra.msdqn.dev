@@ -306,7 +306,7 @@
           <h3>Macs</h3>
           <p>
             macOS managed declaratively: system defaults, Homebrew casks,
-            Aerospace tiling, Sketchybar — all in Nix.
+            apps and dotfiles — all in Nix.
           </p>
           <div class="hosts mono">beast · 2 work machines</div>
         </div>
@@ -384,7 +384,7 @@
 ├── <span class="k">profiles/</span>            <span class="c"># base → workstation / server (hardened SSH, nginx)</span>
 ├── <span class="k">modules/</span>
 │   ├── <span class="s">nixos/</span>           <span class="c"># boot, desktop, audio, networking, git-sync</span>
-│   ├── <span class="s">darwin/</span>          <span class="c"># macOS defaults, homebrew, aerospace, sketchybar</span>
+│   ├── <span class="s">darwin/</span>          <span class="c"># macOS defaults, homebrew, fonts, services</span>
 │   └── <span class="s">home/</span>            <span class="c"># home-manager: shared dotfiles, per-OS packages</span>
 ├── <span class="k">secrets/</span>             <span class="c"># sops-encrypted, decrypted only on target hosts</span>
 └── <span class="k">templates/</span>           <span class="c"># devenv project templates: rust · nodejs · laravel</span></pre>
@@ -500,7 +500,7 @@
           color: 'foam',
           tag: 'nix-darwin',
           title: 'Macs via nix-darwin',
-          body: 'macOS managed declaratively: system defaults, Homebrew casks, Aerospace tiling, and Sketchybar are all Nix modules.',
+          body: 'macOS managed declaratively: system defaults, Homebrew casks, and dotfiles are all Nix modules.',
           bullets: [
             'darwinConfigurations built by mkDarwinMachine',
             'home-manager rides along with extraSpecialArgs',
@@ -512,8 +512,8 @@
               label: 'beast',
               sub: 'personal',
               title: 'beast',
-              body: 'Personal Mac with the full darwin module set: tiling window manager, custom menu bar, declared Homebrew.',
-              bullets: ['Aerospace + Sketchybar', 'macOS defaults set in Nix'],
+              body: 'Personal Mac with the full darwin module set: stock macOS desktop, declared Homebrew.',
+              bullets: ['Herdr desktop app', 'macOS defaults set in Nix'],
               cmd: 'darwin-rebuild switch --flake .#beast',
             },
             {

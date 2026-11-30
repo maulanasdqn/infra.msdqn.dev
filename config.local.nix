@@ -1,7 +1,6 @@
 {
   darwinUsername = "ms";
   darwinHostname = "mrscraper";
-  darwinEnableTilingWM = true;
 
   workstationVivobookUsername = "ms";
   workstationVivobookHostname = "vivobook";

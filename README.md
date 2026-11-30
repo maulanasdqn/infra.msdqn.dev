@@ -45,9 +45,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
     │   ├── homebrew/
     │   ├── packages/
     │   ├── security/
-    │   ├── system/
-    │   ├── aerospace/              # Tiling WM + hotkeys
-    │   └── sketchybar/             # Custom menu bar
+    │   └── system/
     ├── nixos/                      # NixOS-specific modules
     │   ├── default.nix
     │   ├── boot.nix
@@ -73,7 +71,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
         ├── ghostty/                # macOS-only
         ├── laravel/                # macOS-only
         ├── services/               # macOS-only
-        ├── sketchybar/             # macOS-only
         ├── sops/                   # macOS-only
         ├── wallpaper/              # macOS-only
         └── ... (shared)
@@ -101,9 +98,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 | Component | Description |
 |-----------|-------------|
-| **AeroSpace** | Tiling window manager + hotkeys (optional) |
-| **Sketchybar** | Custom menu bar (optional) |
 | **Ghostty** | GPU-accelerated terminal |
+| **Herdr** | Agent multiplexer: CLI from nixpkgs, desktop app from Homebrew (`herdr-app`) |
 | **Homebrew** | Casks and formulae |
 | **Colima** | Docker runtime |
 | **Laravel** | PHP development environment (optional) |
@@ -316,7 +312,6 @@ Edit `config.nix` to customize your setup:
   # Darwin (macOS)
   darwinUsername = "your-username";
   darwinHostname = "your-mac-hostname";
-  darwinEnableTilingWM = true;  # aerospace, sketchybar
 
   # Workstation (NixOS) — Asus Vivobook laptop
   workstationVivobookUsername = "your-username";
@@ -359,7 +354,6 @@ Edit `config.nix` to customize your setup:
 |--------|----------|-------------|
 | `darwinUsername` | macOS | Your macOS username |
 | `darwinHostname` | macOS | Machine hostname |
-| `darwinEnableTilingWM` | macOS | Enable aerospace/sketchybar |
 | `workstationVivobookUsername` | Workstation | Vivobook laptop username |
 | `workstationVivobookHostname` | Workstation | Vivobook hostname |
 | `workstationVivobookEnableTilingWM` | Workstation | Enable hyprland/waybar/wofi |
@@ -424,18 +418,6 @@ cross-compile to `x86_64-linux`. Each switch restarts all containers, so expect
 roughly two minutes of 502s on the apps.
 
 ## Keybindings
-
-### macOS (AeroSpace)
-
-| Key | Action |
-|-----|--------|
-| `Cmd + Enter` | Open Ghostty |
-| `Cmd + 1-9` | Switch workspace |
-| `Cmd + Shift + 1-9` | Move window to workspace |
-| `Cmd + h/j/k/l` | Focus window |
-| `Cmd + Shift + h/j/k/l` | Swap windows |
-| `Cmd + Shift + f` | Toggle fullscreen |
-| `Cmd + t` | Toggle float |
 
 ### Workstation (Hyprland)
 
