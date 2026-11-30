@@ -68,7 +68,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
         ├── hyprland/               # NixOS-only (Wayland compositor)
         ├── vscode/                 # NixOS-only
         ├── docker/                 # macOS-only (Colima)
-        ├── ghostty/                # macOS-only
         ├── laravel/                # macOS-only
         ├── services/               # macOS-only
         ├── sops/                   # macOS-only
@@ -98,7 +97,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 | Component | Description |
 |-----------|-------------|
-| **Ghostty** | GPU-accelerated terminal |
 | **Herdr** | Agent multiplexer: CLI from nixpkgs, desktop app from Homebrew (`herdr-app`) |
 | **Homebrew** | Casks and formulae |
 | **Colima** | Docker runtime |

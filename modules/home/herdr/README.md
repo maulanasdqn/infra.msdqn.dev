@@ -54,4 +54,4 @@ Both tmux and Herdr use `Ctrl+a`, so don't nest one inside the other. Run
 ## Theme
 
 Uses the built-in `rose-pine` theme to match the rest of the terminal stack
-(Ghostty, tmux, Neovim).
+(tmux, Neovim).

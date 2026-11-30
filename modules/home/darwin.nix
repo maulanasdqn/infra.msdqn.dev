@@ -21,7 +21,6 @@
     ./docker
     ./ssh
     ./sops
-    ./ghostty
     ./services
     ./wallpaper
     ./laravel
