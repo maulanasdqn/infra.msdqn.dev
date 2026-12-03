@@ -19,6 +19,17 @@ Static IPv4 on `ens18`, /24, explicit default gateway. DNS is `8.8.8.8` and
 
 A 2 GB `/swapfile` is configured on top of the zram swap from the server profile.
 
+## Tailscale
+
+`services.tailscale` runs `tailscaled` with `openFirewall = true` (41641/udp),
+and `tailscale0` is a trusted firewall interface, so tailnet peers reach every
+port on the box. No subnet routes or exit node are advertised. Bring it up once
+after the first deploy:
+
+```sh
+sudo tailscale up --ssh
+```
+
 ## nginx
 
 NixOS nginx is the sole reverse proxy and static file server. The host sets the
@@ -39,8 +50,7 @@ clan machines update hostinger \
   --target-host root@72.62.125.38
 ```
 
-Every switch costs ~2 minutes of 502s across all six apps; see the services
-README for why.
+A switch reloads nginx; services whose units did not change keep running.
 
 ## Removed subsystems
 

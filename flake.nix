@@ -83,6 +83,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/22063fc099ec9ad8357d7f8f6e6248a0400680d3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
@@ -104,6 +109,7 @@
       claude-code,
       nix-on-droid,
       nixos-wsl,
+      hermes-agent,
       ...
     }:
     let
@@ -340,6 +346,7 @@
             imports = [
 
               ./hosts/vps/hostinger
+              hermes-agent.nixosModules.default
               (
                 { ... }:
                 {

@@ -3,6 +3,7 @@
   ipAddress,
   gateway,
   acmeEmail,
+  config,
   lib,
   pkgs,
   ...
@@ -24,6 +25,7 @@ in
     ../../../modules/nixos/sops.nix
 
     ./services/parallax.nix
+    ./services/hermes.nix
   ];
 
   services.nginx = {
@@ -51,6 +53,13 @@ in
     80
     443
   ];
+
+  networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
+
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+  };
 
   networking = {
     hostName = hostname;
