@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   sshKeys,
@@ -34,6 +35,7 @@
     firewall = {
       enable = true;
       allowPing = true;
+      trustedInterfaces = [ config.services.tailscale.interfaceName ];
       allowedTCPPorts = [
         22
         53
@@ -59,6 +61,12 @@
       X11Forwarding = false;
       MaxAuthTries = 3;
     };
+  };
+
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+    useRoutingFeatures = "server";
   };
 
   services.avahi = {

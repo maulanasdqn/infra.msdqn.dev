@@ -91,6 +91,26 @@ in one 26 h boot) with no USB storage attached. The supply or cable cannot hold
 5.1 V under load. Use the official 5.1 V / 3 A USB-C supply with a short cable;
 brownouts are a likely cause of hard hangs and SD-card corruption.
 
+## Tailscale Subnet Router
+
+The Pi acts as the single remote gateway into the home LAN (`192.168.88.0/24`),
+bypassing ISP CGNAT without exposing any router ports:
+
+- `services.tailscale.enable = true` + `openFirewall = true` runs `tailscaled`
+  and opens UDP 41641 for direct peer connections.
+- `services.tailscale.useRoutingFeatures = "server"` enables IPv4/IPv6
+  forwarding and loose reverse-path filtering so Tailscale clients can reach
+  other LAN hosts via `192.168.88.10` (SNAT).
+- `networking.firewall.trustedInterfaces` trusts `tailscale0`.
+- Bring up once after first deploy with `--accept-dns=false` so Tailscale does
+  not overwrite `/etc/resolv.conf` on this AdGuard Home DNS host:
+
+```bash
+sudo tailscale up --advertise-routes=192.168.88.0/24 --ssh --accept-dns=false
+```
+
+Then approve the `192.168.88.0/24` subnet route in the Tailscale admin console.
+
 ## Deployed Services
 
 | Port | Service |
@@ -100,6 +120,7 @@ brownouts are a likely cause of hard hangs and SD-card corruption.
 | 80 | AdGuard Home web UI |
 | 1080 | Parallax proxy (`services/parallax.nix`) |
 | 3000 | AdGuard Home initial setup wizard |
+| 41641/udp | Tailscale WireGuard |
 
 ## Updating
 
