@@ -15,3 +15,14 @@ Inbound keys are set via `users.users.<name>.openssh.authorizedKeys.keys` in
 `../../darwin/default.nix`, which populates
 `/etc/ssh/nix_authorized_keys.d/${username}` — read by sshd as root through
 `AuthorizedKeysCommand`.
+
+## Tailnet hosts
+
+`raspi` and `msdqn` (the Hostinger VPS) point at their Tailscale MagicDNS
+names under `tail17c1ab.ts.net`, so `ssh raspi` and `ssh msdqn` work from any
+network. On macOS the names resolve through the `/etc/resolver` file from
+`modules/darwin/services/tailscale.nix`.
+
+Both hosts run Tailscale SSH (`tailscale up --ssh`). While the tailnet ACL uses
+`"action": "check"`, a new session prints a login URL and waits for browser
+approval.

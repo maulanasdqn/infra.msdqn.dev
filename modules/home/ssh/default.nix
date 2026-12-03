@@ -13,6 +13,14 @@
           User = "mrscrapersupport";
           Port = 22;
         };
+        "raspi" = {
+          HostName = "raspi.tail17c1ab.ts.net";
+          User = "ms";
+        };
+        "msdqn" = {
+          HostName = "msdqn.tail17c1ab.ts.net";
+          User = "root";
+        };
         "poco-f3" = {
           HostName = "127.0.0.1";
           Port = 8022;
