@@ -1,5 +1,8 @@
 { ... }:
 {
 
-  imports = [ ./postgres.nix ];
+  imports = [
+    ./postgres.nix
+    ./tailscale.nix
+  ];
 }
