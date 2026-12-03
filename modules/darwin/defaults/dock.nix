@@ -1,15 +1,24 @@
-{ ... }:
+{ config, lib, ... }:
+let
+  resetKeys = [
+    "launchanim"
+    "expose-animation-duration"
+    "autohide-delay"
+    "autohide-time-modifier"
+    "show-recents"
+    "mineffect"
+    "minimize-to-application"
+    "tilesize"
+    "static-only"
+  ];
+in
 {
-  system.defaults.dock = {
-    launchanim = false;
-    expose-animation-duration = 0.1;
-    autohide = false;
-    autohide-delay = 0.0;
-    autohide-time-modifier = 0.5;
-    show-recents = false;
-    mineffect = "scale";
-    minimize-to-application = true;
-    tilesize = 48;
-    static-only = false;
-  };
+  system.defaults.dock.autohide = true;
+
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    ${lib.concatMapStrings (key: ''
+      sudo -u ${config.system.primaryUser} defaults delete com.apple.dock ${key} 2>/dev/null || true
+    '') resetKeys}
+    killall Dock 2>/dev/null || true
+  '';
 }
