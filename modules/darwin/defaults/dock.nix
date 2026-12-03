@@ -8,12 +8,14 @@ let
     "show-recents"
     "mineffect"
     "minimize-to-application"
-    "tilesize"
     "static-only"
   ];
 in
 {
-  system.defaults.dock.autohide = true;
+  system.defaults.dock = {
+    autohide = true;
+    tilesize = 48;
+  };
 
   system.activationScripts.postActivation.text = lib.mkAfter ''
     ${lib.concatMapStrings (key: ''

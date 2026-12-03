@@ -48,12 +48,12 @@ SketchyBar were removed, so the stock menu bar and Dock are back.
 
 `_HIHideMenuBar` is set to `false`, not deleted. nix-darwin never resets a
 key it stops managing, so dropping the line would leave the menu bar hidden.
-`dock.nix` keeps the Dock at the macOS defaults, with one change: `autohide`
-is on. The old setup turned off the Dock animations and changed the size and
+`dock.nix` keeps the Dock at the macOS defaults, with two changes: `autohide`
+is on and `tilesize` is 48 (the stock 64 is too large on this screen). The old setup turned off the Dock animations and changed the size and
 the minimize effect. nix-darwin never resets a key it stops managing, so
 `dock.nix` deletes those keys (`launchanim`, `expose-animation-duration`,
 `autohide-delay`, `autohide-time-modifier`, `show-recents`, `mineffect`,
-`minimize-to-application`, `tilesize`, `static-only`) from `com.apple.dock` in
+`minimize-to-application`, `static-only`) from `com.apple.dock` in
 `postActivation` and restarts the Dock. macOS then uses its own defaults for
 them. `persistent-apps` is not managed, so pin Dock apps by hand.
 
