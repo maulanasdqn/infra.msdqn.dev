@@ -44,7 +44,7 @@
             rm -rf /Users/ms/.cache/uv
 
             # Nix garbage collection
-            /run/current-system/sw/bin/nix-collect-garbage -d
+            /nix/var/nix/profiles/default/bin/nix-collect-garbage -d
 
             # Homebrew cache
             /opt/homebrew/bin/brew cleanup --prune=all 2>/dev/null

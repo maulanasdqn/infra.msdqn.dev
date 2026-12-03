@@ -64,5 +64,11 @@ volumes, applies kernel/network sysctl tuning (file-descriptor limits, a 4096
 listen backlog, 8 MiB max socket buffer, SysV shared memory, no delayed ACK,
 1 MiB TCP buffers, 64 KiB max UDP datagram, short MSL and window scaling),
 sets `pmset` for maximum performance — never sleeps on AC, no disk sleep, no
-wake-on-LAN on battery, and schedules a weekly storage cleanup every Sunday at
+wake-on-LAN on battery, and schedules a weekly storage cleanup every Monday at
 03:00.
+
+The cleanup runs `nix-collect-garbage -d` from
+`/nix/var/nix/profiles/default/bin`. Determinate Nix installs it there;
+`/run/current-system/sw/bin` does not contain it. `-d` deletes every old
+generation, so after the cleanup there is no rollback. This is on purpose. The
+`org.nixos.nix-gc` daemon in `modules/nix.nix` keeps its own 30-day policy.
