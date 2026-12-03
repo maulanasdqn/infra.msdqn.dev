@@ -17,6 +17,7 @@
     brews = [
       "xcodegen"
       "swiftlint"
+      "tailscale"
     ]
     ++ lib.optionals enableLaravel [
       "mysql"

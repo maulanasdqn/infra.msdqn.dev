@@ -62,3 +62,10 @@ succeeding, which is the store protecting itself.
 On a machine with `enableAggressiveTweaks` (so `cleanup = "zap"`), anything
 installed but not declared in `casks`/`brews` is removed **with its data** on
 activation. Keep the two in sync; drift is a package waiting to be deleted.
+
+## tailscale
+
+`tailscale` is in `brews` because it is installed from Homebrew and runs as a
+root `brew services` daemon. With `cleanup = "zap"`, a formula that is not in
+`brews` is uninstalled at each switch. For `tailscale`, that removed the
+`tailscale` CLI link while `tailscaled` kept the keg busy.
