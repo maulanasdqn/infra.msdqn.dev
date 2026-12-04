@@ -16,12 +16,12 @@
 
   power.sleep = {
     computer = "never";
-    display = 30;
+    display = "never";
     harddisk = "never";
   };
 
   home-manager.users.${username}.targets.darwin.currentHostDefaults."com.apple.screensaver".idleTime =
-    1800;
+    0;
 
   launchd.daemons.pmset-never-sleep = {
     serviceConfig = {

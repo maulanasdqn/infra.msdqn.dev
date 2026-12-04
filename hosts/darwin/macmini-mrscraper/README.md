@@ -43,21 +43,18 @@ setting once the fetcher is fixed upstream.
 `disablesleep`, `standby`, `autopoweroff`, `hibernatemode` and `powernap` —
 which nix-darwin has no options for.
 
-## Locks after 30 minutes idle
+## Display never sleeps, so it never auto-locks
 
-The machine itself stays awake. Two idle timers can lock it, and both are set to
-30 minutes: `power.sleep.display = 30` turns the display off, and the screen
-saver's `idleTime` (seconds, per-host defaults domain `com.apple.screensaver`,
-written through home-manager's `targets.darwin.currentHostDefaults`) is `1800`.
-It was `60` before, which started the screen saver — and so locked the Mac —
-after one minute, regardless of the display timer. The lock comes from macOS's
-"require password after screen saver begins or display is turned off" setting,
-which is already `immediate` here (`sysadminctl -screenLock status`). That
-setting is not managed declaratively: on modern macOS the
-`system.defaults.screensaver.askForPassword*` keys are ignored, and
-`sysadminctl -screenLock` needs the user's password, so it was set by hand in
-System Settings → Lock Screen. If the Mac stops locking, check it there first.
+The display and screen saver are disabled too: `power.sleep.display = "never"`
+and the screen saver's `idleTime` (seconds, per-host defaults domain
+`com.apple.screensaver`, written through home-manager's
+`targets.darwin.currentHostDefaults`) is `0`, which means never.
 
-A process holding a `PreventUserIdleDisplaySleep` assertion (e.g.
-`caffeinate -d`, a video call) keeps the display on and therefore unlocked;
-`pmset -g assertions` shows who.
+Both used to be 30 minutes, and they were the only thing that locked this Mac.
+The lock comes from macOS's "require password after screen saver begins or
+display is turned off" setting (`immediate` here, set by hand in System
+Settings → Lock Screen, since `system.defaults.screensaver.askForPassword*` is
+ignored on modern macOS). With neither timer running, that trigger never fires:
+the Mac stays unlocked until someone locks it (⌃⌘Q) or puts it to sleep. To
+bring idle locking back, set both timers to a number of minutes / seconds
+again.
