@@ -69,3 +69,24 @@ activation. Keep the two in sync; drift is a package waiting to be deleted.
 root `brew services` daemon. With `cleanup = "zap"`, a formula that is not in
 `brews` is uninstalled at each switch. For `tailscale`, that removed the
 `tailscale` CLI link while `tailscaled` kept the keg busy.
+
+## Left out on `macbook-mrscraper`
+
+Two shared entries cannot be installed from scratch, so the MacBook skips them
+with the same `config.networking.hostName` gate that keeps Discord off the Mac
+mini. They are spliced in at their original position so the other Macs'
+Brewfiles, and their system derivations, stay byte-identical.
+
+- **`swiftlint`** has a build requirement on the full Xcode app. The MacBook
+  has only the Command Line Tools, so `brew bundle` fails with "An unsatisfied
+  requirement failed this build". Install Xcode there and drop the gate to get
+  it back.
+- **`chromium`** was disabled in homebrew-cask on 2026-09-01 because it does
+  not pass Gatekeeper. A disabled cask can no longer be installed, but a copy
+  that is already installed stays, which is why the Mac mini and beast still
+  list it without error. Any fresh Mac will fail on it; `helium-browser` is the
+  Chromium build that still installs.
+
+Because nix-darwin's activation runs with `set -e` and the Homebrew step comes
+before home-manager (`postActivation`), one uninstallable entry stops the whole
+switch before dotfiles and sops are applied.

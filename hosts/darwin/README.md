@@ -7,7 +7,7 @@ One directory per Mac. Each is instantiated through `mkDarwinMachine` in
 | Host | Machine | `enableAggressiveTweaks` |
 |---|---|---|
 | `beast/` | Apple M5, 10 cores (4P + 6E), 16 GB | true |
-| MacBook | single-owner | true |
+| `macbook-mrscraper/` | Apple M2 MacBook Air, 8 cores (4P + 4E), 16 GB, single-owner | true |
 | Mac mini | shared with a second account | false |
 
 `enableAggressiveTweaks` gates machine-wide behaviour — firmware NVRAM

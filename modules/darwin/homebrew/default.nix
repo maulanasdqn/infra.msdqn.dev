@@ -16,7 +16,11 @@
 
     brews = [
       "xcodegen"
+    ]
+    ++ lib.optionals (config.networking.hostName != "macbook-mrscraper") [
       "swiftlint"
+    ]
+    ++ [
       "tailscale"
     ]
     ++ lib.optionals enableLaravel [
@@ -25,23 +29,26 @@
       "redis"
     ];
 
-    casks = [
-      "chromium"
-      "helium-browser"
-      "slack"
-      "figma"
-      "pritunl"
-      "postman"
-      "microsoft-teams"
-      "obs"
-      "protonvpn"
-      "proton-pass"
-      "proton-drive"
-      "herdr-app"
-    ]
-    # No Discord on the mac mini.
-    ++ lib.optionals (config.networking.hostName != "macmini-mrscraper") [
-      "discord"
-    ];
+    casks =
+      lib.optionals (config.networking.hostName != "macbook-mrscraper") [
+        "chromium"
+      ]
+      ++ [
+        "helium-browser"
+        "slack"
+        "figma"
+        "pritunl"
+        "postman"
+        "microsoft-teams"
+        "obs"
+        "protonvpn"
+        "proton-pass"
+        "proton-drive"
+        "herdr-app"
+      ]
+      # No Discord on the mac mini.
+      ++ lib.optionals (config.networking.hostName != "macmini-mrscraper") [
+        "discord"
+      ];
   };
 }
