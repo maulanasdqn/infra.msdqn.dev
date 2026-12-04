@@ -8,6 +8,7 @@ policy.
 | `base.nix` | Common to every machine — users, SSH keys, nix settings |
 | `server.nix` | Headless servers; imports `base.nix` |
 | `nginx.nix` | nginx plus its fail2ban jails, for servers that use nginx |
+| `caddy.nix` | Caddy plus its fail2ban jails, for servers that use Caddy |
 
 ## base.nix
 
@@ -85,6 +86,45 @@ use custom filters written via `environment.etc`.
 Because the app domains are grey-cloud, nginx logs real client IPs, so these
 jails ban actual users. A single office IP tripping a jail takes out every app
 on the box for that network at once.
+
+## caddy.nix
+
+Imported by the Hostinger host only. It enables Caddy and adds three fail2ban
+jails that read the per-site JSON access logs
+(`/var/log/caddy/access-*.log`). The host sets `services.caddy.email` and each
+app module adds its own virtual host.
+
+| Jail | Matches | Ban rule |
+|---|---|---|
+| `caddy-auth` | `POST /auth/password-login` with status 401 (wrong Hermes password) | 5 in 10 min, 1 h |
+| `caddy-bad-request` | status 400 | 20 in 1 min, 30 min |
+| `caddy-scan` | status 401, 403 or 404, not on static files | 100 in 1 min, 30 min |
+
+The ban times escalate with the global `bantime-increment` from `server.nix`.
+
+How the filters work:
+
+- All filters share `_caddy_prefix` from `caddy-common.conf`. The prefix
+  anchors `<HOST>` to `request.client_ip`, the third field of the request
+  object. Values that a client controls (URI, headers) are JSON-escaped, so a
+  fake `"client_ip":"..."` or `"status":...` in a header or query string cannot
+  match. This was tested with such a request: the ban went to the real source
+  IP.
+- `datepattern = "ts":{EPOCH}` reads Caddy's Unix timestamp. fail2ban removes
+  the matched date text before it applies `failregex`, so the prefix must not
+  include `"ts"`. A prefix with `"ts"` matches no line.
+- The NixOS default backend is `systemd`, which ignores `logpath`. These jails
+  set `backend = auto`.
+- The default ban action is `iptables-multiport`, which blocks TCP only. Caddy
+  also serves HTTP/3 on 443/udp, so these jails use the all-ports action with
+  `protocol = all`. A banned IP loses all ports, SSH included.
+
+Test a filter on the box with full paths. Without a `/`, `fail2ban-regex`
+reads the argument as a regex, not a file:
+
+```sh
+fail2ban-regex /var/log/caddy/access-hermes.randika.dev.log /etc/fail2ban/filter.d/caddy-scan.conf
+```
 
 ## server.nix (continued)
 

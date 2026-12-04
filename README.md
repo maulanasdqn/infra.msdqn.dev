@@ -32,7 +32,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 ├── profiles/
 │   ├── base.nix                    # Base profile for all systems
 │   ├── server.nix                  # Server profile (hardened SSH, fail2ban, podman)
-│   └── nginx.nix                   # nginx + its fail2ban jails (DigitalOcean only)
+│   ├── nginx.nix                   # nginx + its fail2ban jails (DigitalOcean only)
+│   └── caddy.nix                   # Caddy + its fail2ban jails (Hostinger only)
 ├── templates/                      # Devenv project templates
 │   ├── laravel/
 │   ├── nodejs/

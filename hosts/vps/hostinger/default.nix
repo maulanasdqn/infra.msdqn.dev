@@ -13,15 +13,13 @@
     ./hardware.nix
     ./disk-config.nix
     ../../../profiles/server.nix
+    ../../../profiles/caddy.nix
     ../../../modules/nixos/sops.nix
 
     ./services/hermes.nix
   ];
 
-  services.caddy = {
-    enable = true;
-    email = acmeEmail;
-  };
+  services.caddy.email = acmeEmail;
 
   swapDevices = [
     {

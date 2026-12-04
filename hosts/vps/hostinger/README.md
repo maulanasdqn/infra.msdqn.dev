@@ -32,16 +32,18 @@ sudo tailscale up --ssh
 
 ## Caddy
 
-Caddy is the sole reverse proxy (it replaced nginx on 2026-12-04). The host
-enables it and sets `email = acmeEmail`; each app module adds its own entry
-under `services.caddy.virtualHosts`.
+Caddy is the sole reverse proxy (it replaced nginx on 2026-12-04). It comes
+from `profiles/caddy.nix`. The host sets `services.caddy.email = acmeEmail`, and
+each app module adds its own entry under `services.caddy.virtualHosts`.
 
 Caddy gets and renews TLS certificates itself and redirects HTTP to HTTPS, so
 the host has no `security.acme` certs and no `enableACME`. It keeps its
 certificates in `/var/lib/caddy`. 443/udp is open for HTTP/3.
 
 This host does not import `profiles/nginx.nix`, so the nginx fail2ban jails are
-not active here. Only the `sshd` jail runs. Caddy has no stock fail2ban filter.
+not active here. `profiles/caddy.nix` adds three jails on the Caddy access logs
+instead (`caddy-auth`, `caddy-bad-request`, `caddy-scan`); see
+`profiles/README.md`.
 
 ## Deploying
 
@@ -85,5 +87,5 @@ app means restoring the input, module, secret and vhost together.
 
 ## Retained
 
-`fail2ban` stays — it is active blocking, not SIEM/SOAR. Only the `sshd` jail
-runs here; see the Caddy section.
+`fail2ban` stays — it is active blocking, not SIEM/SOAR. It runs the `sshd`
+jail and the three Caddy jails; see the Caddy section.
