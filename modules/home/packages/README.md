@@ -16,18 +16,10 @@ the desktop applications.
 
 ## Browsers
 
-Two are installed: Helium (packaged locally in `../../../pkgs/helium-browser`)
-and Google Chrome. Helium stays the **default** — `../nixos.nix` sets both
-`BROWSER` and every `xdg.mimeApps` http/html handler to `helium.desktop`, so a
-link clicked from another app opens Helium regardless of what else is
-installed. Chrome is there to be launched deliberately.
-
-To make Chrome the default instead, change those handlers to
-`google-chrome.desktop` in `../nixos.nix`; installing it here is not enough on
-its own.
-
-Chrome is unfree. That builds only because `profiles/base.nix` sets
-`nixpkgs.config.allowUnfree = true` for the whole workstation profile.
+Helium (packaged locally in `../../../pkgs/helium-browser`) is the only browser.
+`../nixos.nix` sets both `BROWSER` and every `xdg.mimeApps` http/html handler
+to `helium.desktop`. Adding another browser here does not make it the default;
+those handlers would have to change too.
 
 ## `bear` on darwin
 

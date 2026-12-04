@@ -66,7 +66,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
         │   ├── darwin.nix          # macOS packages
         │   └── nixos.nix           # NixOS packages
         ├── hyprland/               # NixOS-only (Wayland compositor)
-        ├── vscode/                 # NixOS-only
         ├── docker/                 # macOS-only (Colima)
         ├── laravel/                # macOS-only
         ├── services/               # macOS-only
@@ -111,7 +110,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 | **Hyprland** | Wayland compositor (optional) |
 | **Waybar** | Status bar (optional) |
 | **Wofi** | Application launcher (optional) |
-| **VSCode** | Visual Studio Code |
 | **PipeWire** | Audio |
 
 ## Installation

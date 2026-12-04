@@ -14,7 +14,6 @@
     ./neovim
     ./tmux
     ./ssh
-    ./vscode
     ./hyprland
   ];
 

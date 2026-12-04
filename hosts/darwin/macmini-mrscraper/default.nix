@@ -8,7 +8,6 @@
 
   homebrew.casks = [
     "microsoft-edge"
-    "google-chrome"
   ];
 
   determinateNix.customSettings = {
