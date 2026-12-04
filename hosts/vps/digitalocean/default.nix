@@ -4,6 +4,7 @@
     ./hardware.nix
     ./disk-config.nix
     ../../../profiles/server.nix
+    ../../../profiles/nginx.nix
     ../../../modules/nixos/git-sync.nix
   ];
 

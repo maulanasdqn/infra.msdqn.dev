@@ -118,7 +118,6 @@ Then approve the `192.168.88.0/24` subnet route in the Tailscale admin console.
 | 22 | SSH |
 | 53 | DNS (AdGuard Home) |
 | 80 | AdGuard Home web UI |
-| 1080 | Parallax proxy (`services/parallax.nix`) |
 | 3000 | AdGuard Home initial setup wizard |
 | 41641/udp | Tailscale WireGuard |
 
@@ -165,8 +164,7 @@ hot data in RAM:
   fewer, larger flushes instead of many small ones
 - **`vm.vfs_cache_pressure=50`** — keeps dentry/inode caches longer, good for a
   DNS server that stats the same files repeatedly
-- **`net.core.somaxconn=4096`** — raises the listen backlog for AdGuard and
-  Parallax
+- **`net.core.somaxconn=4096`** — raises the listen backlog for AdGuard
 - **Nix parallelism** — `max-jobs=auto`, `cores=4`, plus `max-substitution-jobs`
   and `http-connections` to speed up `nix build` and fetches
 

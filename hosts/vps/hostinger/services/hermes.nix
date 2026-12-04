@@ -29,22 +29,13 @@
     };
   };
 
-  services.nginx.virtualHosts."hermes.randika.dev" = {
-    enableACME = true;
-    forceSSL = true;
-    locations."/" = {
-      proxyPass = "http://127.0.0.1:9119";
-      proxyWebsockets = true;
-      extraConfig = ''
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-        proxy_cache off;
-        proxy_read_timeout 3600s;
-        proxy_send_timeout 3600s;
-      '';
-    };
-  };
+  services.caddy.virtualHosts."hermes.randika.dev".extraConfig = ''
+    reverse_proxy 127.0.0.1:9119 {
+      flush_interval -1
+      transport http {
+        read_timeout 1h
+        write_timeout 1h
+      }
+    }
+  '';
 }

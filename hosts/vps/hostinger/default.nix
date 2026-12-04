@@ -8,15 +8,6 @@
   pkgs,
   ...
 }:
-let
-
-  securityHeaders = ''
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-XSS-Protection "1; mode=block" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-  '';
-in
 {
   imports = [
     ./hardware.nix
@@ -24,22 +15,12 @@ in
     ../../../profiles/server.nix
     ../../../modules/nixos/sops.nix
 
-    ./services/parallax.nix
     ./services/hermes.nix
   ];
 
-  services.nginx = {
+  services.caddy = {
     enable = true;
-    recommendedProxySettings = true;
-    recommendedOptimisation = true;
-    recommendedTlsSettings = true;
-    recommendedGzipSettings = true;
-
-  };
-
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = acmeEmail;
+    email = acmeEmail;
   };
 
   swapDevices = [
@@ -53,6 +34,8 @@ in
     80
     443
   ];
+
+  networking.firewall.allowedUDPPorts = [ 443 ];
 
   networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
 

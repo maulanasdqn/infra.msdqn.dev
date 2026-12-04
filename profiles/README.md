@@ -7,6 +7,7 @@ policy.
 |---|---|
 | `base.nix` | Common to every machine — users, SSH keys, nix settings |
 | `server.nix` | Headless servers; imports `base.nix` |
+| `nginx.nix` | nginx plus its fail2ban jails, for servers that use nginx |
 
 ## base.nix
 
@@ -41,6 +42,13 @@ rejection, SYN cookies, martian logging, then kernel hardening
 `unprivileged_bpf_disabled`, `bpf_jit_harden`) and TCP hardening (`tcp_rfc1337`,
 timestamps off).
 
+## nginx.nix
+
+Imported by the DigitalOcean host only. Hostinger uses Caddy instead (see
+`hosts/vps/hostinger/README.md`). This file was split out of `server.nix`
+without changes; the DigitalOcean derivation hash was identical before and
+after the split.
+
 ### nginx
 
 Brotli module is loaded for app modules that use it, but **both
@@ -67,10 +75,9 @@ Both limit statuses return 429. `server_tokens`, `client_max_body_size` and
 
 A default `"_"` vhost returns a plain-text liveness string.
 
-### fail2ban
+### fail2ban jails
 
-Global `maxretry = 3`, `bantime = 1h`, with escalation up to 168 h
-(multipliers `1 2 4 8 16 32 64`). Jails: `nginx-http-auth` (auth failures),
+Jails: `nginx-http-auth` (auth failures),
 `nginx-botsearch` (bots), `nginx-limit-req` (429s), `nginx-bad-request`
 (400s — scanners), `nginx-req-limit` (repeated 403/404 — scanners). The last two
 use custom filters written via `environment.etc`.
@@ -78,6 +85,14 @@ use custom filters written via `environment.etc`.
 Because the app domains are grey-cloud, nginx logs real client IPs, so these
 jails ban actual users. A single office IP tripping a jail takes out every app
 on the box for that network at once.
+
+## server.nix (continued)
+
+### fail2ban
+
+Global `maxretry = 3`, `bantime = 1h`, with escalation up to 168 h
+(multipliers `1 2 4 8 16 32 64`). Only the default `sshd` jail lives here; the
+nginx jails are in `nginx.nix`.
 
 ### Containers
 

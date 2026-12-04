@@ -1,13 +1,13 @@
 # Hostinger VPS (`msdqn`)
 
-Production box at `72.62.125.38`. Runs the non-KYA sites behind nginx (KYA apps moved to DigitalOcean on 2026-09-28).
+Production box at `72.62.125.38`. Runs the non-KYA sites behind Caddy (KYA apps moved to DigitalOcean on 2026-09-28).
 Per-app detail lives in [`services/README.md`](services/README.md).
 
 ## Layout
 
 | File | Purpose |
 |---|---|
-| `default.nix` | Host entry point — imports, nginx, ACME, networking, swap |
+| `default.nix` | Host entry point — imports, Caddy, networking, swap |
 | `hardware.nix` | Hardware/boot configuration |
 | `disk-config.nix` | disko layout |
 | `services/` | One module per app |
@@ -30,15 +30,18 @@ after the first deploy:
 sudo tailscale up --ssh
 ```
 
-## nginx
+## Caddy
 
-NixOS nginx is the sole reverse proxy and static file server. The host sets the
-`recommended*` options; each app module contributes its own vhost. A
-`securityHeaders` snippet (`X-Frame-Options`, `X-Content-Type-Options`,
-`X-XSS-Protection`, `Referrer-Policy`) is defined in `default.nix` for vhosts
-that want it.
+Caddy is the sole reverse proxy (it replaced nginx on 2026-12-04). The host
+enables it and sets `email = acmeEmail`; each app module adds its own entry
+under `services.caddy.virtualHosts`.
 
-ACME/Let's Encrypt is enabled with the `acmeEmail` argument.
+Caddy gets and renews TLS certificates itself and redirects HTTP to HTTPS, so
+the host has no `security.acme` certs and no `enableACME`. It keeps its
+certificates in `/var/lib/caddy`. 443/udp is open for HTTP/3.
+
+This host does not import `profiles/nginx.nix`, so the nginx fail2ban jails are
+not active here. Only the `sshd` jail runs. Caddy has no stock fail2ban filter.
 
 ## Deploying
 
@@ -50,7 +53,7 @@ clan machines update hostinger \
   --target-host root@72.62.125.38
 ```
 
-A switch reloads nginx; services whose units did not change keep running.
+A switch reloads Caddy; services whose units did not change keep running.
 
 ## Removed subsystems
 
@@ -82,5 +85,5 @@ app means restoring the input, module, secret and vhost together.
 
 ## Retained
 
-`fail2ban` stays — it is active blocking, not SIEM/SOAR. Six jails are
-configured in `profiles/server.nix`.
+`fail2ban` stays — it is active blocking, not SIEM/SOAR. Only the `sshd` jail
+runs here; see the Caddy section.
