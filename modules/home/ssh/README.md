@@ -18,11 +18,11 @@ Inbound keys are set via `users.users.<name>.openssh.authorizedKeys.keys` in
 
 ## Tailnet hosts
 
-`raspi` and `msdqn` (the Hostinger VPS) point at their Tailscale MagicDNS
-names under `tail17c1ab.ts.net`, so `ssh raspi` and `ssh msdqn` work from any
-network. On macOS the names resolve through the `/etc/resolver` file from
+`raspi`, `msdqn` (the Hostinger VPS) and `legion-go-s` (user `deck`) point at
+their Tailscale MagicDNS names under `tail17c1ab.ts.net`, so `ssh raspi`,
+`ssh msdqn` and `ssh legion-go-s` work from any network. On macOS the names resolve through the `/etc/resolver` file from
 `modules/darwin/services/tailscale.nix`.
 
-Both hosts run Tailscale SSH (`tailscale up --ssh`). While the tailnet ACL uses
+All three run Tailscale SSH (`tailscale up --ssh`). While the tailnet ACL uses
 `"action": "check"`, a new session prints a login URL and waits for browser
 approval.

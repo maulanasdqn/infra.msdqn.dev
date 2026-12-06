@@ -17,6 +17,10 @@
           HostName = "raspi.tail17c1ab.ts.net";
           User = "ms";
         };
+        "legion-go-s" = {
+          HostName = "legion-go-s.tail17c1ab.ts.net";
+          User = "deck";
+        };
         "msdqn" = {
           HostName = "msdqn.tail17c1ab.ts.net";
           User = "root";
