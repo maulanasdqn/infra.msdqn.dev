@@ -17,6 +17,7 @@
     ../../../modules/nixos/sops.nix
 
     ./services/hermes.nix
+    ./services/github-runner.nix
   ];
 
   services.caddy.email = acmeEmail;
