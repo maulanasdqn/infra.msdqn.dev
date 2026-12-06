@@ -23,11 +23,14 @@ A 2 GB `/swapfile` is configured on top of the zram swap from the server profile
 
 `services.tailscale` runs `tailscaled` with `openFirewall = true` (41641/udp),
 and `tailscale0` is a trusted firewall interface, so tailnet peers reach every
-port on the box. No subnet routes or exit node are advertised. Bring it up once
-after the first deploy:
+port on the box. No subnet routes or exit node are advertised.
+
+`extraSetFlags = [ "--ssh" ]` turns on Tailscale SSH: the `tailscaled-set` unit
+runs `tailscale set --ssh` at each start, so the setting no longer depends on a
+manual `tailscale up --ssh`. Log in once after the first deploy:
 
 ```sh
-sudo tailscale up --ssh
+sudo tailscale up
 ```
 
 ## Caddy
