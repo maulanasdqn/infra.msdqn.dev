@@ -16,6 +16,18 @@ The directory serves two configurations from one user environment:
 The NixOS configuration evaluates, but it has **not been installed or booted**
 yet. See "Not yet verified on hardware".
 
+## Install status (2026-12-06)
+
+For whoever picks this up next, human or agent:
+
+- Done: NixOS minimal ISO checked and copied onto the Ventoy stick,
+  `install.sh` and the disko layout dry-run tested (the script targets only
+  the NVMe by-id path). No data backup, on purpose.
+- Next: boot the installer, run `install.sh` locally or remotely (see "Remote
+  install from another machine"), reboot, then "After the first boot".
+- The device still runs SteamOS until `install.sh` passes the `ERASE`
+  confirmation.
+
 ## NixOS + Jovian
 
 Jovian is vendored in `vendor/jovian/`, not used as a flake input. See its
@@ -113,26 +125,87 @@ partitions, `/home` and the Steam library are destroyed.
 
 ## Installing NixOS
 
-1. **Back up first.** Copy `~/.local/share/Steam/steamapps` (or move games to
-   the SD card) so games need not be downloaded again, then save non-Steam
-   saves and emulator data, `~/.ssh` and anything else in `/home/deck`.
-2. Boot a NixOS installer USB on the Go S, set a root password, connect Wi-Fi
-   and note the IP.
-3. From a machine with this repo:
+`install.sh` does the whole install from the NixOS installer. It checks that it
+is on the right machine (the NVMe by-id path) and has network, and asks you to
+type `ERASE`. It then formats the disk with disko (the version pinned in
+`flake.lock`) and runs `nixos-install`. The build directory is on the new disk
+(`TMPDIR=/mnt/tmp`) because the neptune kernel compile does not fit in the
+installer's RAM-backed `/tmp`. Last, it sets `deck`'s password and copies the
+repo to `/home/deck/infra.msdqn.dev`.
+
+`system.stateVersion` is `26.11` here, not the `25.05` from `profiles/base.nix`:
+the machine was installed fresh on 26.11.
+
+### Before
+
+1. No backup was taken: the owner decided the data on the NVMe was not worth
+   keeping, and games are downloaded again. The SD card (`SD Card 512GB`:
+   `Emulation`, `Games`, a Steam library) is never touched by disko.
+2. Copy the NixOS minimal ISO onto the Ventoy stick
+   (`nixos-minimal-27.05pre…-x86_64-linux.iso`, checksum checked). The
+   installer's NixOS version does not matter: `nixos-install --flake` builds
+   with this repo's `nixpkgs`.
+3. Secure Boot must be off (it is: SteamOS needs it off too).
+
+### Install
+
+1. With the USB stick plugged in, run `systemctl reboot --firmware-setup` from
+   SteamOS. In the firmware setup, boot from the USB stick (the boot manager
+   or boot order page). In Ventoy, pick the NixOS ISO and boot it in normal
+   mode.
+2. Connect to Wi-Fi with `sudo nmtui`.
+3. Run:
 
    ```sh
-   clan machines install legion-go-s --target-host root@<ip>
+   git clone https://github.com/maulanasdqn/infra.msdqn.dev
+   sudo infra.msdqn.dev/hosts/legion-go-s/install.sh
    ```
 
-   Consider `--update-hardware-config nixos-facter` the first time, so a
-   generated hardware report replaces the hand-written `hardware.nix`.
-4. After the first boot, log in to Tailscale once: `sudo tailscale up`.
+   Expect 4.2 GiB of downloads and about an hour of compiling (the kernel,
+   gamescope, inputplumber, mangohud). Keep the device on its charger.
+4. When it finishes, unplug the stick and `reboot`. It boots into Steam Game
+   Mode.
 
-Later updates:
+### Remote install from another machine
 
-```sh
-clan machines update legion-go-s
-```
+The session that prepared this install runs on the device itself and stops
+when it reboots into the installer. The install can be driven over SSH from
+any other machine instead:
+
+1. On the installer: `sudo nmtui` for Wi-Fi, `sudo passwd` to give root a
+   password (the installer's sshd allows root password login), `ip -4 a` for
+   the address. On the same LAN, use that address. With only Tailscale in
+   common:
+
+   ```sh
+   sudo nix-shell -p tailscale --run 'tailscaled --tun=userspace-networking --state=mem: & sleep 3; tailscale up --ssh --hostname legion-go-s-installer'
+   ```
+
+2. From the other machine:
+
+   ```sh
+   ssh root@<address> 'git clone https://github.com/maulanasdqn/infra.msdqn.dev /root/infra'
+   ssh root@<address> 'systemd-run --unit legion-install -E INSTALL_CONFIRM=ERASE -E HOME=/root -E PATH=/run/wrappers/bin:/run/current-system/sw/bin /root/infra/hosts/legion-go-s/install.sh'
+   ssh root@<address> 'journalctl -fu legion-install'
+   ```
+
+   `systemd-run` keeps the install going if SSH drops. Watch it with
+   `journalctl -u legion-install` and `systemctl status legion-install`.
+   Without a terminal the script skips the `deck` password. Set it after
+   the first boot with `sudo passwd deck`. sudo needs no password and Game
+   Mode logs in by itself.
+3. When the unit has finished successfully: `ssh root@<address> reboot`. Ask
+   the person at the device to unplug the USB stick first.
+
+### After the first boot
+
+1. Log in to Steam. Game Mode → Settings → Storage: the SD card library is
+   picked up again.
+2. Reconnect Wi-Fi and re-pair Bluetooth devices. Nothing was restored from
+   SteamOS.
+3. `sudo tailscale up`.
+4. From then on: `clan machines update legion-go-s`, or on the device
+   `sudo nixos-rebuild switch --flake ~/infra.msdqn.dev#legion-go-s`.
 
 ## Not yet verified on hardware
 

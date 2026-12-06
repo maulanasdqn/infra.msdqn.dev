@@ -12,6 +12,8 @@
   ];
 
   networking.hostName = "legion-go-s";
+
+  system.stateVersion = lib.mkForce "26.11";
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
 
