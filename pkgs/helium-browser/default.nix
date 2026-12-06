@@ -22,7 +22,8 @@ appimageTools.wrapType2 {
     install -Dm644 ${appimageContents}/helium.png \
       $out/share/icons/hicolor/256x256/apps/helium.png
     substituteInPlace $out/share/applications/helium.desktop \
-      --replace-quiet 'Exec=AppRun' "Exec=$out/bin/${pname}"
+      --replace-quiet 'Exec=AppRun' "Exec=$out/bin/${pname}" \
+      --replace-quiet 'Exec=helium' "Exec=$out/bin/${pname}"
 
     # Enable VAAPI hardware video decode on the AMD iGPU under Wayland/Ozone.
     # The chrome://flags toggle alone does NOT route decode through VAAPI on
