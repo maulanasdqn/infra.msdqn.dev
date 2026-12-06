@@ -63,6 +63,20 @@
 
   programs.home-manager.enable = true;
 
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings = {
+      "*" = {
+        AddKeysToAgent = "yes";
+      };
+      "skylalaptop" = {
+        HostName = "skylalaptop.tail17c1ab.ts.net";
+        User = "msdqn";
+      };
+    };
+  };
+
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {

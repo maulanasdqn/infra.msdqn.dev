@@ -126,6 +126,15 @@ workstations. It also imports `modules/home/herdr/hm.nix`, so
 desktop app (`pkgs/herdr-app`, with `herdr-core`) is installed too; the first
 start turns on linger for `deck` so the core keeps running between logins.
 
+To reach the Windows laptop from the Herdr app here, add the machine
+`skylalaptop` (Settings → Machines). `home.nix` declares that SSH alias, which
+points at `msdqn@skylalaptop.tail17c1ab.ts.net`. Windows has no Tailscale SSH
+server, so this goes through Windows OpenSSH with `deck`'s own key
+(`~/.ssh/id_ed25519`, generated on the device, not in this repo). `msdqn` is
+an administrator, so the public key is in
+`C:\ProgramData\sshdministrators_authorized_keys`, not in the user's
+`~/.ssh/authorized_keys`.
+
 ### EmuDeck
 
 EmuDeck is not packaged in Nix. It is installed the upstream way, and the
