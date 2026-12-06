@@ -285,6 +285,16 @@
         inherit nixvim sshKeys acmeEmail;
       };
 
+      legionGoSSpecialArgs = {
+        username = "deck";
+        enableLaravel = false;
+        inherit
+          nixvim
+          sshKeys
+          claude-code
+          ;
+      };
+
       raspiSpecialArgs = {
         username = "ms";
         enableLaravel = false;
@@ -376,6 +386,30 @@
                 { ... }:
                 {
                   _module.args = digitaloceanSpecialArgs;
+                }
+              )
+            ];
+          };
+
+          legion-go-s = {
+            nixpkgs.hostPlatform = "x86_64-linux";
+            imports = [
+              ./hosts/legion-go-s
+              ./vendor/jovian/modules
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = legionGoSSpecialArgs;
+                  backupFileExtension = "backup";
+                };
+              }
+              (
+                { ... }:
+                {
+                  _module.args = legionGoSSpecialArgs;
+                  clan.core.networking.targetHost = "deck@legion-go-s";
                 }
               )
             ];
@@ -479,6 +513,18 @@
             enableLaravel = false;
           };
           modules = [ ./hosts/android/poco-f3 ];
+        };
+
+        legion-go-s = home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
+          extraSpecialArgs = {
+            inherit claude-code nixvim;
+            enableLaravel = false;
+          };
+          modules = [ ./hosts/legion-go-s/steamos.nix ];
         };
       };
 

@@ -29,6 +29,9 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │       │       ├── roundcube.nix
 │       │       └── minio.nix
 │       └── digitalocean/           # DigitalOcean Droplet (DHCP, hybrid boot)
+│   └── legion-go-s/                # Lenovo Legion Go S (NixOS + Jovian / SteamOS home-manager)
+├── vendor/
+│   └── jovian/                     # Jovian-NixOS, vendored and owned (Steam Game Mode, neptune kernel)
 ├── profiles/
 │   ├── base.nix                    # Base profile for all systems
 │   ├── server.nix                  # Server profile (hardened SSH, fail2ban, podman)
