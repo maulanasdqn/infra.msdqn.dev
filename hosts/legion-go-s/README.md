@@ -117,6 +117,38 @@ Not carried over: Valve-internal services (`steamos-log-submitter`,
 firewall is used), and `jupiter-hibernate-disable`, which has nothing to do
 because no hibernation resume device is configured.
 
+### Desktop apps, browser and herdr
+
+`home.nix` installs the Helium browser (`pkgs/helium-browser`) and makes it the
+default for http(s) and HTML through `xdg.mimeApps`, the same as the
+workstations. It also imports `modules/home/herdr/hm.nix`, so
+`herdr --remote legion-go-s` works from every tailnet machine. The Herdr
+desktop app (`pkgs/herdr-app`, with `herdr-core`) is installed too; the first
+start turns on linger for `deck` so the core keeps running between logins.
+
+### EmuDeck
+
+EmuDeck is not packaged in Nix. It is installed the upstream way, and the
+system only provides what it needs:
+
+- `services.flatpak.enable`, plus `flatpak-flathub.service`, which adds the
+  Flathub remote at boot. EmuDeck installs most emulators as user Flatpaks.
+- `programs.appimage` with `binfmt`, so the EmuDeck app, ES-DE, Steam ROM
+  Manager and the AppImage emulators in `~/Applications` run directly.
+- `jq`, `rsync`, `unzip`, `p7zip`, `zenity`, `xdg-utils`, `wget`: the tools
+  EmuDeck's backend scripts call.
+
+The data lives on the SD card at `/run/media/deck/SD Card 512GB/Emulation`
+(`roms`, `bios`, `saves`, `storage`, `tools`), the same path SteamOS used, so
+the existing ROMs, BIOS files and saves are picked up as they are.
+`~/.config/EmuDeck` and `~/Applications` are on the NVMe and were rebuilt
+after the reinstall.
+
+EmuDeck's backend writes `storagePath` into `settings.sh` without quotes. A
+path with spaces breaks every path variable, so `settings.json` stores it
+with the quotes included: `"\"/run/media/deck/SD Card 512GB\""`. The EmuDeck
+app rewrites `settings.json` when it runs, so check this after using it.
+
 ### Disk layout
 
 `disk-config.nix` (disko via clan) **wipes the whole NVMe**, addressed by its
@@ -203,7 +235,8 @@ any other machine instead:
    picked up again.
 2. Reconnect Wi-Fi and re-pair Bluetooth devices. Nothing was restored from
    SteamOS.
-3. `sudo tailscale up`.
+3. `sudo tailscale up --ssh --hostname=legion-go-s --operator=deck`, then
+   approve the login URL.
 4. From then on: `clan machines update legion-go-s`, or on the device
    `sudo nixos-rebuild switch --flake ~/infra.msdqn.dev#legion-go-s`.
 

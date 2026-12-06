@@ -9,6 +9,7 @@
     ../../modules/home/zsh/hm.nix
     ../../modules/home/starship/hm.nix
     ../../modules/home/neovim/hm.nix
+    ../../modules/home/herdr/hm.nix
   ];
 
   home = {
@@ -18,6 +19,9 @@
 
     packages = with pkgs; [
       claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+      (callPackage ../../pkgs/helium-browser { })
+      (callPackage ../../pkgs/herdr-app { })
 
       eza
       bat
@@ -49,6 +53,7 @@
 
     sessionVariables = {
       EDITOR = "nvim";
+      BROWSER = "helium-browser";
     };
 
     sessionPath = [
@@ -57,6 +62,18 @@
   };
 
   programs.home-manager.enable = true;
+
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "text/html" = "helium.desktop";
+      "x-scheme-handler/http" = "helium.desktop";
+      "x-scheme-handler/https" = "helium.desktop";
+      "x-scheme-handler/about" = "helium.desktop";
+      "x-scheme-handler/unknown" = "helium.desktop";
+      "application/xhtml+xml" = "helium.desktop";
+    };
+  };
 
   programs.git = {
     enable = true;

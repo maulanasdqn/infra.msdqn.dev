@@ -99,6 +99,39 @@
 
   services.desktopManager.plasma6.enable = true;
 
+  services.flatpak.enable = true;
+
+  systemd.services.flatpak-flathub = {
+    description = "Add the Flathub remote for EmuDeck";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.flatpak ];
+    script = ''
+      flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '';
+  };
+
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
+  environment.systemPackages = with pkgs; [
+    jq
+    rsync
+    unzip
+    p7zip
+    zenity
+    xdg-utils
+    wget
+    pciutils
+    usbutils
+    python3
+    xrandr
+  ];
+
   hardware.bluetooth.enable = true;
 
   services.openssh = {
