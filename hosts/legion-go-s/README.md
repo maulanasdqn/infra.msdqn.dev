@@ -13,20 +13,13 @@ The directory serves two configurations from one user environment:
 | `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS + Jovian, replacing SteamOS |
 
-The NixOS configuration evaluates, but it has **not been installed or booted**
-yet. See "Not yet verified on hardware".
+The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
-## Install status (2026-12-06)
+## Status (2026-12-06)
 
-For whoever picks this up next, human or agent:
-
-- Done: NixOS minimal ISO checked and copied onto the Ventoy stick,
-  `install.sh` and the disko layout dry-run tested (the script targets only
-  the NVMe by-id path). No data backup, on purpose.
-- Next: boot the installer, run `install.sh` locally or remotely (see "Remote
-  install from another machine"), reboot, then "After the first boot".
-- The device still runs SteamOS until `install.sh` passes the `ERASE`
-  confirmation.
+NixOS + Jovian is installed and in daily use, and the owner has tested it on the
+hardware: it works the same as SteamOS did. See "Verified on hardware" for the
+list. `steamos.nix` is kept only for reinstalling SteamOS with Nix on top.
 
 ## NixOS + Jovian
 
@@ -292,22 +285,28 @@ any other machine instead:
 4. From then on: `clan machines update legion-go-s`, or on the device
    `sudo nixos-rebuild switch --flake ~/infra.msdqn.dev#legion-go-s`.
 
-## Not yet verified on hardware
+## Verified on hardware
 
-These need checking on the first boot. SteamOS handles them for this device, but
-no NixOS config here has been tested on it:
+Tested by the owner on the device. Everything below works as it did on SteamOS:
 
-- **Controller.** Steam drives the built-in gamepad through hidraw. Check that it
-  works in Game Mode and on the desktop.
+- **Boot** straight into Game Mode, with the silent Plymouth splash.
+- **Controller.** The built-in gamepad in Game Mode and on the desktop
+  (InputPlumber), and Bluetooth controllers through Steam Input, in the order
+  Steam gives them.
 - **Display orientation** in gamescope and in Plasma.
 - **TDP and performance controls** from the Steam quick-access menu
-  (`steamos-manager`).
-- **Suspend and resume** from the power button, and battery life.
-- **Wi-Fi and Bluetooth** on the MT7922 with this kernel.
+  (`steamos-manager`), and the maximum power service.
+- **Suspend and resume** from the power button.
+- **Wi-Fi and Bluetooth** on the MT7922 with the neptune kernel.
+- **Switching modes.** "Switch to Desktop" in Steam, and "Return to Gaming
+  Mode" back from Plasma.
+- **Decky**, EmuDeck with Steam ROM Manager, and native AppImages such as
+  SpartanPort added to Steam as non-Steam games.
 
 ## SteamOS mode (`steamos.nix`)
 
-Valid until NixOS is installed.
+Not in use: the device now runs NixOS. This is how home-manager ran on SteamOS
+before the switch, kept in case SteamOS is ever reinstalled.
 
 ### Where the store lives
 

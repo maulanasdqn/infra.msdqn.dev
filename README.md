@@ -117,6 +117,24 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 | **Wofi** | Application launcher (optional) |
 | **PipeWire** | Audio |
 
+### Handheld (Lenovo Legion Go S)
+
+NixOS with a vendored [Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS)
+that replaces SteamOS on the Legion Go S. Installed, in daily use and tested on
+the hardware: it works the same as SteamOS.
+
+| Component | Description |
+|-----------|-------------|
+| **Game Mode** | Boots straight into Steam (gamescope), with Valve's `neptune` kernel |
+| **Desktop Mode** | KDE Plasma, with "Switch to Desktop" and "Return to Gaming Mode" |
+| **SteamOS parity** | steamos-manager (TDP, performance), InputPlumber, zram, sysctl and kernel cmdline from SteamOS |
+| **Maximum power** | PPT limits raised to the firmware ceiling at boot and after resume |
+| **Decky Loader** | Plugins in Game Mode |
+| **Emulation** | EmuDeck, Steam ROM Manager and AppImages on the SD card |
+
+Details, the SteamOS parity table and the install steps:
+[`hosts/legion-go-s/README.md`](hosts/legion-go-s/README.md).
+
 ## Installation
 
 ### macOS
@@ -154,6 +172,19 @@ sudo nixos-generate-config --show-hardware-config > hosts/workstation/vivobook/h
 # Build and apply (pick the machine: vivobook or pc)
 sudo nixos-rebuild switch --flake .#vivobook
 sudo nixos-rebuild switch --flake .#pc
+```
+
+### Handheld (Legion Go S)
+
+First install: boot the NixOS installer and run `hosts/legion-go-s/install.sh`
+(it wipes the NVMe; see the host README). After that:
+
+```bash
+# On the device
+sudo nixos-rebuild switch --flake ~/infra.msdqn.dev#legion-go-s
+
+# Or from another machine
+clan machines update legion-go-s
 ```
 
 ### VPS Deployment (nixos-anywhere)
