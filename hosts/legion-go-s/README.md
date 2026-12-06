@@ -35,6 +35,15 @@ README.
 
 - `jovian.steam.enable` + `autoStart` boots straight into Game Mode as `deck`.
   "Switch to Desktop" in Steam starts the `plasma` session.
+- `kde-baloo` runs with `QT_QPA_PLATFORM=offscreen`. The Baloo indexer can
+  start before the Plasma session exports `WAYLAND_DISPLAY`/`DISPLAY` to the
+  systemd user manager (Game Mode → Desktop switching makes this common). Its
+  `baloo_file_extractor` children then abort in `QGuiApplication` with "no Qt
+  platform plugin could be initialized", once per file, filling coredumpctl.
+  Extraction needs no display, so offscreen avoids it. The override uses
+  `overrideStrategy = "asDropin"`: the unit ships via the Plasma profile, not
+  `systemd.packages`, so without it NixOS writes a whole replacement unit with
+  no `ExecStart` and systemd rejects it as a bad setting.
 - `jovian.decky-loader.enable` provides Decky plugins.
 - `jovian.hardware.has.amd.gpu` turns on early KMS and lets Steam's brightness
   slider write the backlight.

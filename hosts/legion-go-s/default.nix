@@ -99,6 +99,11 @@
 
   services.desktopManager.plasma6.enable = true;
 
+  systemd.user.services.kde-baloo = {
+    overrideStrategy = "asDropin";
+    environment.QT_QPA_PLATFORM = "offscreen";
+  };
+
   services.flatpak.enable = true;
 
   systemd.services.flatpak-flathub = {
