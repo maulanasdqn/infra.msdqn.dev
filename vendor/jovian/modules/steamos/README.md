@@ -4,6 +4,14 @@
 
 Vendored from [Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS) at `20fc34cc1c52074b5b04d5755317c8b4dd6703bb` (MIT, see `vendor/jovian/COPYING`). See `vendor/jovian/README.md` for how the port was made and how to update it.
 
+## Local changes
+
+`boot.nix`, `sysctl.nix` and `bluetooth.nix` differ from upstream. They now
+match a live SteamOS 3.9.7 install. The table and the reasons are in
+`../../README.md`, under "Local changes". The notes below come from the
+upstream files. The `boot.nix` notes about `dcdebugmask` and the `sysctl.nix`
+notes about the removed `sched_*` keys describe upstream, not this tree.
+
 ## Notes moved out of the `.nix` files
 
 These were source comments upstream. Each is keyed by the line of code it

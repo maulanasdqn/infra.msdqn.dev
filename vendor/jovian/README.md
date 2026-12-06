@@ -71,7 +71,26 @@ The jump past `c627ed9` needs `nixpkgs` at 27.05pre or newer for the whole repo.
 
 ## Local changes
 
-None yet — the tree is semantically identical to upstream `20fc34c`.
+Changes on top of upstream `20fc34c`, all from comparing a live SteamOS 3.9.7
+install (Holo, `jupiter-hw-support` 3.9.20261028.1) with this tree. Re-apply
+them when updating, unless upstream has picked them up.
+
+| File | Change | Why |
+|---|---|---|
+| `modules/steamos/boot.nix` | `amdgpu.dcdebugmask` `0x20000` → `0x60000` | SteamOS's `/etc/default/grub-steamos` now sets `0x60000`. The added `0x40000` bit turns off the custom backlight brightness curve, which left only 97% of the brightness range usable. |
+| `modules/steamos/sysctl.nix` | `kernel.sched_cfs_bandwidth_slice_u` → `…_us` | Upstream typo: the key does not exist, so SteamOS's 3000 µs slice was never applied. |
+| `modules/steamos/sysctl.nix` | drop `sched_latency_ns`, `sched_min_granularity_ns`, `sched_wakeup_granularity_ns`, `sched_migration_cost_ns`, `sched_nr_migrate` | None of them exists under EEVDF (kernel ≥ 6.6), and SteamOS's `20-sched.conf` does not set them. `systemd-sysctl` only logged a failure for each. |
+| `modules/steamos/sysctl.nix` | add `net.ipv4.tcp_mtu_probing = 1` | SteamOS `20-mtu-probing.conf`. |
+| `modules/steamos/sysctl.nix` | THP `enabled=always`, `defrag=madvise`, `shmem_enabled=advise`, MGLRU on (tmpfiles) | The values SteamOS runs with. Set at runtime so they hold whatever the kernel config defaults are. |
+| `modules/steamos/bluetooth.nix` | `options btusb reset=1` | Shipped by SteamOS's `bluez` package (`bluetooth-usb.conf`). |
+
+Not carried over from SteamOS, on purpose:
+
+- `kernel.pid_max = 4194304`: NixOS already sets the same value.
+- inotify limits: SteamOS has `max_user_instances = 1024`, and NixOS's own
+  default is a higher 524288.
+- `fbcon=vc:4-6`, `fsck.mode=auto` and `fsck.repair=preen` on the cmdline: they
+  belong to Holo's VT layout and its dracut initrd, and NixOS does fsck itself.
 
 ## Notes moved out of `overlay.nix`
 

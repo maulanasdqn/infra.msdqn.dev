@@ -27,17 +27,18 @@ in
   config = mkMerge [
     (mkIf (cfg.enableSysctlConfig) {
       boot.kernel.sysctl = {
-        "kernel.sched_cfs_bandwidth_slice_u" = mkDefault 3000;
-        "kernel.sched_latency_ns" = mkDefault 3000000;
-        "kernel.sched_min_granularity_ns" = mkDefault 300000;
-        "kernel.sched_wakeup_granularity_ns" = mkDefault 500000;
-        "kernel.sched_migration_cost_ns" = mkDefault 50000;
-        "kernel.sched_nr_migrate" = mkDefault 128;
+        "kernel.sched_cfs_bandwidth_slice_us" = mkDefault 3000;
         "kernel.split_lock_mitigate" = mkDefault 0;
-
         "net.ipv4.tcp_fin_timeout" = mkDefault 5;
-
+        "net.ipv4.tcp_mtu_probing" = mkDefault 1;
         "vm.max_map_count" = mkJovianDefault 2147483642;
+      };
+
+      systemd.tmpfiles.settings."10-steamos-mm" = {
+        "/sys/kernel/mm/transparent_hugepage/enabled".w.argument = mkDefault "always";
+        "/sys/kernel/mm/transparent_hugepage/defrag".w.argument = mkDefault "madvise";
+        "/sys/kernel/mm/transparent_hugepage/shmem_enabled".w.argument = mkDefault "advise";
+        "/sys/kernel/mm/lru_gen/enabled".w.argument = mkDefault "y";
       };
     })
   ];

@@ -25,6 +25,9 @@ in
 
   config = mkIf (cfg.enableBluetoothConfig) {
     hardware.bluetooth.enable = mkDefault true;
+    boot.extraModprobeConfig = ''
+      options btusb reset=1
+    '';
     hardware.bluetooth.settings = {
       General = {
         MultiProfile = "multiple";

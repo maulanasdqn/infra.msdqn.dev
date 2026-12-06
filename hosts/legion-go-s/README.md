@@ -39,14 +39,71 @@ README.
   handheld is too slow.
 - `jovian.steamos.*` (on through `useSteamOSConfig`) mirrors SteamOS: kernel
   cmdline, sysctl, zram, earlyoom, bluetooth and automount.
-- `amdgpu.dcdebugmask=0x60000` is appended with `mkAfter`. Jovian sets
-  `0x20000`. SteamOS on this device boots with `0x60000`, and for a repeated
-  module parameter the kernel keeps the last value.
 - User, SSH keys, locale and nix settings come from `profiles/base.nix`.
   `profiles/workstation.nix` is not imported: its greetd, regreet and Hyprland
   setup would fight Jovian's autostart display manager.
 - Tailscale with `--ssh` and OpenSSH (keys only) are set up like the
   workstations, so clan reaches the device as `deck@legion-go-s`.
+
+### Maximum power
+
+`legion-go-s-max-power.service` runs at boot and again after every resume
+(`post-resume.target`), because suspend can put the firmware back to its own
+limits. It:
+
+1. sets the `lenovo-wmi-gamezone` platform profile to `custom`, which is the
+   only profile where the PPT attributes take effect;
+2. writes each PPT attribute of `lenovo-wmi-other-0` to its own `max_value`.
+   On this unit that is SPL 40 W, SPPT 43 W and FPPT 53 W, the firmware
+   ceiling. `ppt_cpu_cl` (the CPU current limit) stays at its firmware value;
+3. sets the CPU governor and EPP to `performance` and turns boost on.
+
+It replaces two hand-made units on the SteamOS install, `legion-maxperf`
+(PPT 40/43/53, performance governor, EPP and boost) and `max-performance`
+(platform profile `performance`, EPP and boost). Those raced each other: the
+`performance` profile throws away custom PPT values. On top of that,
+steamos-manager set all three PPTs to the Steam TDP slider's value. The
+device ended up at 40/40/40 in `custom`, without the 43 and 53 W boosts.
+
+The same steamos-manager behaviour applies here. **With "TDP limit" switched
+on in Steam's Quick Access Menu, Steam writes its slider value (max 40) into
+all three PPTs** and the 43/53 W short-term boosts are gone until the next
+boot or resume. For maximum power, leave the TDP limit off. The GPU clock is
+not forced either. Steam's "Manual GPU clock" (700–2200 MHz) stays in charge,
+as it was on SteamOS.
+
+The kernel config pins `HID_LENOVO_GO_S` (the gamepad), `LENOVO_WMI_GAMEZONE`
+(platform profile) and `LENOVO_WMI_TUNING` (`lenovo-wmi-other`, the PPT
+attributes) as modules through `boot.kernelPatches`. If a kernel update drops
+one of them, the build fails instead of booting a device with no gamepad or
+power control. The two WMI modules are also listed in `boot.kernelModules`.
+
+### Parity with SteamOS
+
+Checked against the running SteamOS 3.9.7 on this device:
+
+| | SteamOS | Here |
+|---|---|---|
+| Kernel | `linux-neptune-72` 7.2.15-valve1 | Jovian `neptune` 7.2.7-valve2 |
+| Kernel cmdline | `grub-steamos` set | same (`dcdebugmask=0x60000` fixed in vendor); `fbcon`/`fsck.*` not used on NixOS |
+| sysctl | `/usr/lib/sysctl.d` | same values (Jovian typo fixed in vendor) |
+| THP / MGLRU | `always` / `madvise` / `advise`, MGLRU on | same, via tmpfiles |
+| zram | zstd, 50% of RAM, priority 100 | same (`jovian.steamos.enableZram`) |
+| Disk swap | 4 GiB `/home/swapfile` | 4 GiB `/var/lib/swapfile` |
+| steamos-manager | 26.4.1, `legion-go-s.toml` | 26.4.1, same profile |
+| inputplumber | 0.78.0, `50-legion_go_s.yaml` | 0.78.0 |
+| gamescope | 3.16.30.2, `lenovo.legiongos.lcd.lua` | 3.16.30.1 |
+| CPU scheduler | `none` (`lavd` available) | same (`scx` installed, not started) |
+| earlyoom, upower, vpower, dmemcg-booster, powerbuttond | running | enabled by `jovian.steam` |
+| gamemode | user service | `programs.gamemode` |
+| Decky (`plugin_loader`) | running | `jovian.decky-loader` |
+| Audio | stock PipeWire `filter-chain`, no Legion-specific DSP | stock PipeWire |
+| Bluetooth | `btusb reset=1`, SteamOS bluez settings | same |
+
+Not carried over: Valve-internal services (`steamos-log-submitter`,
+`gpu-trace`, `kdumpst`, `steamos-devkit-service`), `firewalld` (NixOS's
+firewall is used), and `jupiter-hibernate-disable`, which has nothing to do
+because no hibernation resume device is configured.
 
 ### Disk layout
 

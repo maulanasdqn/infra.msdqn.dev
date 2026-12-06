@@ -30,7 +30,70 @@
 
   boot.kernelPackages = pkgs.jovianPackages.linuxPackages;
 
-  boot.kernelParams = lib.mkAfter [ "amdgpu.dcdebugmask=0x60000" ];
+  boot.kernelPatches = [
+    {
+      name = "legion-go-s-drivers";
+      patch = null;
+      structuredExtraConfig = with lib.kernel; {
+        HID_LENOVO_GO_S = module;
+        LENOVO_WMI_GAMEZONE = module;
+        LENOVO_WMI_TUNING = module;
+      };
+    }
+  ];
+
+  boot.kernelModules = [
+    "lenovo-wmi-gamezone"
+    "lenovo-wmi-other"
+  ];
+
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 4 * 1024;
+    }
+  ];
+
+  programs.gamemode.enable = true;
+
+  systemd.services.legion-go-s-max-power = {
+    description = "Legion Go S maximum power: custom profile, firmware-max PPT, performance governor";
+    wantedBy = [
+      "multi-user.target"
+      "post-resume.target"
+    ];
+    after = [
+      "systemd-modules-load.service"
+      "post-resume.target"
+    ];
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.coreutils ];
+    script = ''
+      attrs=/sys/class/firmware-attributes/lenovo-wmi-other-0/attributes
+      for _ in $(seq 1 20); do
+        [ -e "$attrs/ppt_pl1_spl/current_value" ] && break
+        sleep 0.5
+      done
+
+      for profile in /sys/class/platform-profile/*/profile; do
+        echo custom > "$profile" || true
+      done
+
+      for ppt in ppt_pl1_spl ppt_pl2_sppt ppt_pl3_fppt; do
+        if [ -e "$attrs/$ppt/max_value" ]; then
+          cat "$attrs/$ppt/max_value" > "$attrs/$ppt/current_value" || true
+        fi
+      done
+
+      for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+        echo performance > "$f" || true
+      done
+      for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+        echo performance > "$f" || true
+      done
+      echo 1 > /sys/devices/system/cpu/cpufreq/boost || true
+    '';
+  };
 
   services.desktopManager.plasma6.enable = true;
 

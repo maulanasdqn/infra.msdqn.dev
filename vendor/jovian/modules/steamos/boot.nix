@@ -25,13 +25,12 @@ in
   config = mkMerge [
     (mkIf (cfg.enableDefaultCmdlineConfig) {
       boot.kernelParams = [
-
         "log_buf_len=4M"
         "amd_iommu=off"
         "amdgpu.lockup_timeout=5000,10000,10000,5000"
         "ttm.pages_min=2097152"
         "amdgpu.sched_hw_submission=4"
-        "amdgpu.dcdebugmask=0x20000"
+        "amdgpu.dcdebugmask=0x60000"
         "audit=0"
       ];
     })
