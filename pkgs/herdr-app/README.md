@@ -2,7 +2,8 @@
 
 The Herdr desktop app for Linux, packaged from the prebuilt release tarball
 (`releases.herdr.dev/app/<version>/herdr-app-linux-x86_64.tar.gz`), together
-with `herdr-core` (`hc`), the background core the app talks to. The macOS app
+with `herdr-core`, the background core the app talks to. Like upstream's core
+installer, `hc` is a symlink to `herdr-core`, the name its docs and messages use. The macOS app
 comes from the Homebrew cask `herdr-app` instead; see `modules/home/herdr`.
 
 Upstream's `install.sh` drops both into `~/.local`. Here they come from the Nix

@@ -58,6 +58,7 @@ stdenv.mkDerivation {
 
     install -Dm755 herdr-app/herdr-app $out/libexec/herdr-app/herdr-app
     install -Dm755 herdr-core $out/bin/herdr-core
+    ln -s herdr-core $out/bin/hc
     install -Dm644 herdr-app/herdr-app.svg $out/share/icons/hicolor/scalable/apps/herdr-app.svg
 
     makeWrapper $out/libexec/herdr-app/herdr-app $out/bin/herdr-app \
