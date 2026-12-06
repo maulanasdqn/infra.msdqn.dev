@@ -132,7 +132,7 @@ points at `msdqn@skylalaptop.tail17c1ab.ts.net`. Windows has no Tailscale SSH
 server, so this goes through Windows OpenSSH with `deck`'s own key
 (`~/.ssh/id_ed25519`, generated on the device, not in this repo). `msdqn` is
 an administrator, so the public key is in
-`C:\ProgramData\sshdministrators_authorized_keys`, not in the user's
+`C:\ProgramData\ssh\administrators_authorized_keys`, not in the user's
 `~/.ssh/authorized_keys`.
 
 ### EmuDeck
