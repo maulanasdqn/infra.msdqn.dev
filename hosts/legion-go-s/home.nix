@@ -96,6 +96,25 @@
 
   xdg.configFile."mimeapps.list".force = true;
 
+  xdg.desktopEntries.return-to-gaming-mode = {
+    name = "Return to Gaming Mode";
+    exec = "steamosctl switch-to-game-mode";
+    icon = "steam";
+    categories = [ "Game" ];
+  };
+
+  home.file."Desktop/Return to Gaming Mode.desktop" = {
+    executable = true;
+    text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Return to Gaming Mode
+      Exec=steamosctl switch-to-game-mode
+      Icon=steam
+      Terminal=false
+    '';
+  };
+
   programs.git = {
     enable = true;
     signing.format = "openpgp";

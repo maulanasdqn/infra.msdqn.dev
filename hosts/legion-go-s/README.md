@@ -181,6 +181,9 @@ system only provides what it needs:
   Manager and the AppImage emulators in `~/Applications` run directly.
 - `jq`, `rsync`, `unzip`, `p7zip`, `zenity`, `xdg-utils`, `wget`: the tools
   EmuDeck's backend scripts call.
+- "Return to Gaming Mode" on the desktop and in the app menu runs
+  `steamosctl switch-to-game-mode`, the same switch SteamOS uses, so desktop
+  mode goes back to Gaming Mode without logging out by hand.
 - `lsb-release`: `appimage-run` gives the AppImage a private `/etc` that does
   not include `/etc/lsb-release`, and EmuDeck's Electron main process reads the
   distro name with `lsb_release -a`. Without the package the lookup fails and
