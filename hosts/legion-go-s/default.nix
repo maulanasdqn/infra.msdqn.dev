@@ -30,6 +30,29 @@
     decky-loader.enable = true;
   };
 
+  jovian.steam.updater.splash = "bgrt";
+
+  boot = {
+    loader.timeout = 0;
+    consoleLogLevel = 3;
+    initrd = {
+      verbose = false;
+      systemd.enable = true;
+    };
+    plymouth = {
+      enable = true;
+      theme = "bgrt";
+    };
+    kernelParams = [
+      "quiet"
+      "udev.log_level=3"
+      "rd.udev.log_level=3"
+      "rd.systemd.show_status=auto"
+      "systemd.show_status=auto"
+      "vt.global_cursor_default=0"
+    ];
+  };
+
   boot.kernelPackages = pkgs.jovianPackages.linuxPackages;
 
   boot.kernelPatches = [
