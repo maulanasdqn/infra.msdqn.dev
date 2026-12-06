@@ -150,6 +150,17 @@ OpenCode (`opencode`) comes from nixpkgs in `home.nix`, like `claude-code`.
 The `~/.opencode/bin` entry in `steamos.nix` is only for a copy from its curl
 installer on SteamOS; nothing is installed there on NixOS.
 
+`wl-clipboard` and `xclip` are in `home.nix` so image paste works in Claude
+Code and OpenCode. Both read the clipboard by running `wl-paste` (Wayland) or
+`xclip` (X11). Without either, pasting a screenshot does nothing.
+
+`~/.config/mimeapps.list` has `force = true`. Claude Code registers its
+`claude-cli://` handler by rewriting that file, which replaces the Home Manager
+link. Home Manager then backs it up to `mimeapps.list.backup` once, and on the
+next switch it refuses to clobber that backup, so `home-manager-deck.service`
+fails. The handler is declared in `xdg.mimeApps` instead, so overwriting
+loses nothing.
+
 To reach the Windows laptop from the Herdr app here, add the machine
 `skylalaptop` (Settings → Machines). `home.nix` declares that SSH alias, which
 points at `msdqn@skylalaptop.tail17c1ab.ts.net`. Windows has no Tailscale SSH

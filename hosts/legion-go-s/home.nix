@@ -20,6 +20,8 @@
     packages = with pkgs; [
       claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default
       opencode
+      wl-clipboard
+      xclip
 
       (callPackage ../../pkgs/helium-browser { })
       (callPackage ../../pkgs/herdr-app { })
@@ -87,8 +89,11 @@
       "x-scheme-handler/about" = "helium.desktop";
       "x-scheme-handler/unknown" = "helium.desktop";
       "application/xhtml+xml" = "helium.desktop";
+      "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     };
   };
+
+  xdg.configFile."mimeapps.list".force = true;
 
   programs.git = {
     enable = true;
