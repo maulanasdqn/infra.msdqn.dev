@@ -126,6 +126,10 @@ workstations. It also imports `modules/home/herdr/hm.nix`, so
 desktop app (`pkgs/herdr-app`, with `herdr-core`) is installed too; the first
 start turns on linger for `deck` so the core keeps running between logins.
 
+OpenCode (`opencode`) comes from nixpkgs in `home.nix`, like `claude-code`.
+The `~/.opencode/bin` entry in `steamos.nix` is only for a copy from its curl
+installer on SteamOS; nothing is installed there on NixOS.
+
 To reach the Windows laptop from the Herdr app here, add the machine
 `skylalaptop` (Settings → Machines). `home.nix` declares that SSH alias, which
 points at `msdqn@skylalaptop.tail17c1ab.ts.net`. Windows has no Tailscale SSH

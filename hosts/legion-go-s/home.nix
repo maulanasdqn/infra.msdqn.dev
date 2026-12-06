@@ -19,6 +19,7 @@
 
     packages = with pkgs; [
       claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default
+      opencode
 
       (callPackage ../../pkgs/helium-browser { })
       (callPackage ../../pkgs/herdr-app { })
