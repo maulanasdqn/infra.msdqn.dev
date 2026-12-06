@@ -102,14 +102,27 @@ bypassing ISP CGNAT without exposing any router ports:
   forwarding and loose reverse-path filtering so Tailscale clients can reach
   other LAN hosts via `192.168.88.10` (SNAT).
 - `networking.firewall.trustedInterfaces` trusts `tailscale0`.
-- Bring up once after first deploy with `--accept-dns=false` so Tailscale does
-  not overwrite `/etc/resolv.conf` on this AdGuard Home DNS host:
+- `services.tailscale.extraSetFlags` holds the Tailscale settings. The
+  `tailscaled-set` unit runs `tailscale set` with them each time `tailscaled`
+  starts:
+  - `--ssh` turns on Tailscale SSH.
+  - `--advertise-routes=192.168.88.0/24` advertises the home LAN.
+  - `--advertise-exit-node` offers the Pi as an exit node (it advertises
+    `0.0.0.0/0` and `::/0`).
+  - `--accept-dns=false` stops Tailscale from overwriting `/etc/resolv.conf`
+    on this AdGuard Home DNS host.
+- Log in once after the first deploy:
 
 ```bash
-sudo tailscale up --advertise-routes=192.168.88.0/24 --ssh --accept-dns=false
+sudo tailscale up
 ```
 
-Then approve the `192.168.88.0/24` subnet route in the Tailscale admin console.
+Then approve the `192.168.88.0/24` subnet route and the exit node in the
+Tailscale admin console.
+
+A deploy that changes `extraSetFlags` does not restart `tailscaled`, so the
+new flags apply at the next start. To apply them at once, run
+`sudo systemctl start tailscaled-set`.
 
 ## Deployed Services
 

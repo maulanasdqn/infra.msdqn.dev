@@ -66,6 +66,12 @@
     enable = true;
     openFirewall = true;
     useRoutingFeatures = "server";
+    extraSetFlags = [
+      "--ssh"
+      "--advertise-routes=192.168.88.0/24"
+      "--advertise-exit-node"
+      "--accept-dns=false"
+    ];
   };
 
   services.avahi = {
