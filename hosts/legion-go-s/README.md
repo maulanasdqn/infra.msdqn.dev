@@ -208,11 +208,15 @@ desktop mode. The layer is global but does nothing unless a profile in
   branch only has `Lossless.dll`, which 2.0 does not load.
 - `conf.toml` comes from `xdg.configFile`, so it is a read-only store symlink:
   change profiles here, not in `lsfg-vk-ui`.
-- The "Resident Evil 30 to 60" profile matches `re2.exe`, `re3.exe`,
-  `re4.exe` and `re9.exe` (Requiem): 2x frame generation at full flow scale
-  with the quality model (`performance_mode = false`). Cap each game at 30 FPS
-  in its own graphics menu so the output is a steady 60. A gamescope/Steam
-  frame limit would cap the generated frames too.
+- The "2x quality" profile (2x frame generation, full flow scale, quality
+  model) has an empty `active_in`, so it never turns on by itself; lsfg-vk
+  requires at least one profile. Enable it for one game with the launch option
+  `LSFGVK_PROFILE="2x quality" %command%`, and cap that game at half the
+  target in its own graphics menu. A gamescope/Steam frame limit would cap the
+  generated frames too.
+- The Resident Evil games run at a native 60 FPS without frame generation
+  (input latency matters more there), tuned through their own graphics
+  settings.
 - `lsfg-vk-cli validate` checks the config; `lsfg-vk-cli healthcheck` checks
   the install.
 

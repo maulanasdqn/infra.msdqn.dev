@@ -124,8 +124,8 @@
     allow_fp16 = true
 
     [[profile]]
-    name = "Resident Evil 30 to 60"
-    active_in = ["re2.exe", "re3.exe", "re4.exe", "re9.exe"]
+    name = "2x quality"
+    active_in = []
     multiplier = 2
     flow_scale = 1.0
     performance_mode = false
