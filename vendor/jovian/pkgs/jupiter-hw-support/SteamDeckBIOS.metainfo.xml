@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="firmware">
+  <id>unofficial.valve.steamdeck.@board@.BIOS</id>
+  <name>Steam Deck (@model@)</name>
+  <requires>
+    <id compare="ge" version="1.0.1">org.freedesktop.fwupd</id>
+    <hardware>@hwid@</hardware>
+  </requires>
+  <provides>
+    <firmware type="flashed">@uefi_guid@</firmware>
+  </provides>
+  <custom>
+    <value key="LVFS::UpdateProtocol">org.uefi.capsule</value>
+  </custom>
+  <releases>
+    <release version="@versionNumber@" date="@releaseDate@" urgency="high">
+      <checksum type="sha1" filename="@filename@" target="content">@sha1@</checksum>
+      <checksum type="sha256" filename="@filename@" target="content">@sha256@</checksum>
+      <artifacts>
+        <artifact type="binary">
+          <filename>@filename@</filename>
+          <checksum type="sha1">@sha1@</checksum>
+          <checksum type="sha256">@sha256@</checksum>
+        </artifact>
+      </artifacts>
+    </release>
+  </releases>
+</component>

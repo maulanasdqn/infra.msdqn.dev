@@ -1,0 +1,143 @@
+# vendor/jovian
+
+A vendored, fully owned copy of
+[Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS) — the
+SteamOS pieces for NixOS: the Steam "Game Mode" session (gamescope + Steam),
+Valve's `neptune` kernel, SteamOS defaults, Decky Loader, and Steam Deck device
+support. It is **not** a flake input: `flake.nix` imports `./modules` directly,
+so every line is ours to change.
+
+| | |
+|---|---|
+| Upstream commit | `20fc34cc1c52074b5b04d5755317c8b4dd6703bb` (2026-10-22) |
+| Licence | MIT — `COPYING` must stay alongside the code |
+| Used by | `hosts/legion-go-s` |
+
+## Why this commit
+
+It is the last upstream commit tested against nixpkgs of 2026-10-16, the same
+date as this repo's `nixpkgs` lock. The next upstream commit (`12c2f35`) bumps
+to newer nixpkgs, and from `c627ed9` on `modules/default.nix` asserts NixOS
+`>= 27.05`, which would force every host in the repo onto a newer nixpkgs.
+
+## What was copied
+
+`overlay.nix`, `modules/`, `pkgs/`, `artwork/logo/splash.png` (used by
+`modules/steam/updater.nix` for the update splash) and `COPYING`.
+
+Left behind: `flake.nix` (the overlay and module are wired up by our flake),
+`support/` (docs site, manifest tooling, test ISO), `docs/`, `.github/`, and the
+`docs` attribute of `overlay.nix`, which built the documentation site from
+`support/docs`, `docs/`, `README.md` and `CONTRIBUTING.md`.
+
+## How the port was proven inert
+
+Done in three steps, each compared against a baseline taken with upstream as a
+flake input at the same commit:
+
+1. **Verbatim copy**, flake switched from `jovian-upstream.nixosModules.default`
+   to `./vendor/jovian/modules`.
+2. **Comments removed** per `CLAUDE.md`. A small Nix lexer tracked `"…"`,
+   `''…''`, `${…}` (nested), `''$` / `'''` / `''\` escapes, `$${` and primed
+   identifiers like `pipewire'`, so `#` inside strings — shell comments in
+   `postInstall`, fwupd quirk files, a Ruby shebang — was left alone. The
+   result was then run through `nixfmt`.
+3. **`docs` attribute removed** from `overlay.nix`.
+
+After every step:
+
+- `nix-instantiate --parse` of each of the 76 `.nix` files produced the same AST
+  as the original (steps 1–2; comments and whitespace are not in the AST);
+- `nixosConfigurations.legion-go-s…toplevel.drvPath` was identical;
+- the `drvPath` of all 43 buildable `jovianPackages.*` was identical, which
+  covers packages this host does not use (Steam Deck firmware, fan control, …).
+
+The comments were not discarded: each directory's `README.md` holds the notes
+moved out of its `.nix` files, keyed to the code they annotated.
+
+## Updating from upstream
+
+Upstream changes do not arrive on their own. To pull a newer commit:
+
+1. Add upstream back as a temporary input at the new commit, point
+   `legion-go-s` at it, and record the toplevel `drvPath`.
+2. Diff upstream `old..new` and apply it here by hand (comments go to the
+   README, not the `.nix` file). Keep local changes, listed below.
+3. Switch back to `./vendor/jovian/modules`; the `drvPath` must match the one
+   from step 1 except for the local changes.
+4. Remove the temporary input and bump the commit in this README.
+
+The jump past `c627ed9` needs `nixpkgs` at 27.05pre or newer for the whole repo.
+
+## Local changes
+
+None yet — the tree is semantically identical to upstream `20fc34c`.
+
+## Notes moved out of `overlay.nix`
+
+Keyed by the line of code they annotated; line numbers are upstream's.
+
+- upstream line 3, at `linux = self.callPackage ./pkgs/linux {`:
+
+  > vendor kernel/firmware
+
+- upstream line 13, at `mesa-radeonsi = self.callPackage ./pkgs/mesa-radeonsi { };`:
+
+  > vendor Mesa branch
+
+- upstream line 17, at `jupiter-fan-control = self.callPackage ./pkgs/jupiter-fan-control { };`:
+
+  > Steam Deck hardware support
+
+- upstream line 25, at `cecd = self.callPackage ./pkgs/cecd { };`:
+
+  > Steam Machine CEC bits
+
+- upstream line 29, at `steamdeck-dsp = self.callPackage ./pkgs/steamdeck-dsp { };`:
+
+  > Deck/Machine custom DSP config
+
+- upstream line 32, at `pipewire = self.callPackage ./pkgs/pipewire {`:
+
+  > requires vendor patches to work
+
+- upstream line 40, at `gamescope = import ./pkgs/gamescope {`:
+
+  > Steam session parts
+
+- upstream line 57, at `xdg-desktop-portal-gamescope = self.callPackage ./pkgs/xdg-desktop-portal-gamescope { };`:
+
+  > Steam session app integration
+
+- upstream line 62, at `steamos-manager = self.callPackage ./pkgs/steamos-manager { };`:
+
+  > Steam session OS controls glue
+
+- upstream line 66, at `powerbuttond = self.callPackage ./pkgs/powerbuttond { };`:
+
+  > Steam session input device glue
+
+- upstream line 72, at `steamdeck-hw-theme = self.callPackage ./pkgs/jupiter-hw-support/theme.nix { };`:
+
+  > despite being in jupiter-hw-support, these are actually generic
+
+- upstream line 76, at `holo-session-selection = self.callPackage ./pkgs/holo-session-selection/default.nix { };`:
+
+  > session switching glue
+
+- upstream line 79, at `jovian-stubs = self.callPackage ./pkgs/jovian-stubs { };`:
+
+  > stubs for the Steam session in fhsenv
+
+- upstream line 91, at `dmemcg-booster = self.callPackage ./pkgs/dmemcg-booster { };`:
+
+  > desktop VRAM optimizations
+
+- upstream line 96, at `sdgyrodsu = self.callPackage ./pkgs/sdgyrodsu { };`:
+
+  > misc third party stuff
+
+- upstream line 107, at `jovian-hardware-survey = self.callPackage ./pkgs/jovian-hardware-survey { };`:
+
+  > Jovian internal-ish tooling
+
