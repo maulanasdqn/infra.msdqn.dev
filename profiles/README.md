@@ -9,6 +9,7 @@ policy.
 | `server.nix` | Headless servers; imports `base.nix` |
 | `nginx.nix` | nginx plus its fail2ban jails, for servers that use nginx |
 | `caddy.nix` | Caddy plus its fail2ban jails, for servers that use Caddy |
+| `workstation.nix` | NixOS desktops (`pc`, `vivobook`); imports `base.nix` |
 
 ## base.nix
 
@@ -149,3 +150,26 @@ network. `oci-containers.backend = "podman"`.
 the NixOS-generated `auditd.conf`, grew `/var/log/audit/audit.log` to 68 GB. Its
 only consumers were fluent-bit and the wazuh agent, both removed. See
 `../hosts/vps/hostinger/README.md`.
+
+## workstation.nix
+
+### Tailscale SSH
+
+`services.tailscale` is on, with `openFirewall = true` (41641/udp) and
+`extraSetFlags = [ "--ssh" ]`. NixOS runs `tailscale set --ssh` in the
+`tailscaled-set` unit at each start, so Tailscale SSH stays on.
+
+The Herdr iPhone app reaches a machine through Tailscale SSH, not OpenSSH. A
+machine with Tailscale SSH off refuses it, even when OpenSSH, keys and
+`tailscale ping` all work. The macOS side is in
+`modules/darwin/services/README.md`.
+
+Tailscale SSH takes port 22 on the tailnet address inside `tailscaled`, so the
+host firewall does not apply to it. Access is controlled by the `ssh` rules in
+the tailnet policy file. OpenSSH still serves port 22 on the LAN.
+
+A new machine must log in once:
+
+```sh
+sudo tailscale up
+```

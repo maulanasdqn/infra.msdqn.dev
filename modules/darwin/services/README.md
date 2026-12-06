@@ -27,3 +27,28 @@ explicitly.
 Use the full name, for example `ssh ms@raspi.tail17c1ab.ts.net`. Short names
 like `raspi` are not covered. If the tailnet is renamed, change the file name
 to the new `MagicDNSSuffix` (`tailscale status --json`).
+
+## Tailscale SSH
+
+`tailscale.nix` also adds a `postActivation` step that runs
+`tailscale set --ssh` with the Homebrew CLI (`homebrew.prefix`/bin/tailscale)
+at each `darwin-rebuild switch`. This turns on Tailscale SSH (`RunSSH`) on
+every Mac.
+
+The Herdr iPhone app reaches a Mac through Tailscale SSH, not OpenSSH. Its
+sessions start as `/usr/bin/login -f -pq -h <tailnet-ip>` under
+`tailscaled be-child ssh-monitor`. A Mac with `RunSSH: false` refuses the
+iPhone, even when OpenSSH, keys and `tailscale ping` all work. On 2026-12-05
+the Mac mini was the only Mac with it off.
+
+`RunSSH` is a `tailscaled` setting and stays across reboots, so a switch is
+enough. If the step prints `daemon not reachable`, start Tailscale and switch
+again. Check a Mac with:
+
+```sh
+/opt/homebrew/bin/tailscale debug prefs | grep RunSSH
+```
+
+The Homebrew CLI is not on `PATH` in a non-interactive SSH shell, so use the
+full path.
+
