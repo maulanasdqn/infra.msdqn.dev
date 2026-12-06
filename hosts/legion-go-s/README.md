@@ -194,6 +194,28 @@ path with spaces breaks every path variable, so `settings.json` stores it
 with the quotes included: `"\"/run/media/deck/SD Card 512GB\""`. The EmuDeck
 app rewrites `settings.json` when it runs, so check this after using it.
 
+### Frame generation (lsfg-vk)
+
+`lsfg-vk` (2.0) is in `home.packages`; its Vulkan layer manifest lands in
+`/etc/profiles/per-user/deck/share/vulkan/implicit_layer.d`, which is on
+Steam's `XDG_DATA_DIRS`, so Proton games pick it up in both Gaming Mode and
+desktop mode. The layer is global but does nothing unless a profile in
+`~/.config/lsfg-vk/conf.toml` matches the running executable.
+
+- It needs Lossless Scaling (Steam app 993090) installed **on the `lsfg-vk`
+  beta branch** (Properties → Betas). That branch ships
+  `Lossless Scaling/lsfg-vk.dll`, which lsfg-vk finds by itself; the default
+  branch only has `Lossless.dll`, which 2.0 does not load.
+- `conf.toml` comes from `xdg.configFile`, so it is a read-only store symlink:
+  change profiles here, not in `lsfg-vk-ui`.
+- The "Resident Evil 30 to 60" profile matches `re2.exe`, `re3.exe`,
+  `re4.exe` and `re9.exe` (Requiem): 2x frame generation at full flow scale
+  with the quality model (`performance_mode = false`). Cap each game at 30 FPS
+  in its own graphics menu so the output is a steady 60. A gamescope/Steam
+  frame limit would cap the generated frames too.
+- `lsfg-vk-cli validate` checks the config; `lsfg-vk-cli healthcheck` checks
+  the install.
+
 ### Disk layout
 
 `disk-config.nix` (disko via clan) **wipes the whole NVMe**, addressed by its

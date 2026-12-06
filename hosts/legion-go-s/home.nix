@@ -53,6 +53,8 @@
 
       just
       nixfmt
+
+      lsfg-vk
     ];
 
     sessionVariables = {
@@ -114,6 +116,21 @@
       Terminal=false
     '';
   };
+
+  xdg.configFile."lsfg-vk/conf.toml".text = ''
+    version = 2
+
+    [global]
+    allow_fp16 = true
+
+    [[profile]]
+    name = "Resident Evil 30 to 60"
+    active_in = ["re2.exe", "re3.exe", "re4.exe", "re9.exe"]
+    multiplier = 2
+    flow_scale = 1.0
+    performance_mode = false
+    pacing = "vsync"
+  '';
 
   programs.git = {
     enable = true;
