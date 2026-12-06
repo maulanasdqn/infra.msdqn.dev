@@ -181,6 +181,11 @@ system only provides what it needs:
   Manager and the AppImage emulators in `~/Applications` run directly.
 - `jq`, `rsync`, `unzip`, `p7zip`, `zenity`, `xdg-utils`, `wget`: the tools
   EmuDeck's backend scripts call.
+- `lsb-release`: `appimage-run` gives the AppImage a private `/etc` that does
+  not include `/etc/lsb-release`, and EmuDeck's Electron main process reads the
+  distro name with `lsb_release -a`. Without the package the lookup fails and
+  the app crashes at startup with `Cannot read properties of undefined
+  (reading 'distributorID')`.
 
 The data lives on the SD card at `/run/media/deck/SD Card 512GB/Emulation`
 (`roms`, `bios`, `saves`, `storage`, `tools`), the same path SteamOS used, so

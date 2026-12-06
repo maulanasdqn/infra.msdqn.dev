@@ -34,6 +34,7 @@
       fd
       jq
       yq
+      lsb-release
 
       tmux
 
