@@ -63,12 +63,14 @@ On a machine with `enableAggressiveTweaks` (so `cleanup = "zap"`), anything
 installed but not declared in `casks`/`brews` is removed **with its data** on
 activation. Keep the two in sync; drift is a package waiting to be deleted.
 
-## tailscale
+## tailscale is not here any more
 
-`tailscale` is in `brews` because it is installed from Homebrew and runs as a
-root `brew services` daemon. With `cleanup = "zap"`, a formula that is not in
-`brews` is uninstalled at each switch. For `tailscale`, that removed the
-`tailscale` CLI link while `tailscaled` kept the keg busy.
+Tailscale used to be a `brews` entry running as a root `brew services` daemon.
+It now comes from nixpkgs through nix-darwin's `services.tailscale`; see
+`../services/README.md`. On `cleanup = "zap"` Macs the first switch without the
+entry uninstalled the formula. On `"none"` Macs (the Mac mini) the formula
+stays until `brew uninstall tailscale` is run by hand, and its CLI in
+`/opt/homebrew/bin` shadows the nixpkgs one on `PATH` until then.
 
 ## Left out on `macbook-mrscraper`
 

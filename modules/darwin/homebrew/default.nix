@@ -20,9 +20,6 @@
     ++ lib.optionals (config.networking.hostName != "macbook-mrscraper") [
       "swiftlint"
     ]
-    ++ [
-      "tailscale"
-    ]
     ++ lib.optionals enableLaravel [
       "mysql"
       "postgresql@16"
