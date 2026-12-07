@@ -41,6 +41,17 @@ iCloud photo processing (`cloudphotod`), contextual data collection
 (`accessibility.heard`). Errors are discarded because some labels do not exist
 on every macOS release.
 
+**On macOS 27 most of this does nothing while SIP is on.** Checked on
+2026-12-07 on both the M2 (27.2.1) and the M5. `launchctl print-disabled`
+lists every label as disabled in both the `user/` and `gui/` domains, yet
+`photoanalysisd`, `mediaanalysisd`, `cloudphotod`, `siriknowledged` and
+`ReportCrash` had been started that same day, weeks after the override was
+written. `launchctl bootout gui/$UID/com.apple.tipsd` fails with "Operation
+not permitted while System Integrity Protection is engaged". Apple's own agents
+in `/System/Library/LaunchAgents` ignore the override. Turning SIP off is not
+an option on the JumpCloud-managed MacBook. The agent is kept because it is
+harmless and still works for labels that honour the override.
+
 ## Stock desktop: Dock and menu bar
 
 There is no tiling window manager or custom status bar. AeroSpace and
