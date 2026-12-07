@@ -53,9 +53,9 @@ clan machines update hostinger \
   --target-host root@72.62.125.38
 ```
 
-Every switch stops all containers, including Postgres, and each app waits on its
-`*-migrate.service`. Budget **~2 minutes of 502s** on all four KYA apps per
-deploy, and say so before deploying during working hours.
+A switch restarts the GitHub Actions runners (`github-runner-*`) whenever their
+unit changes, and that kills any CI job in progress. Check the VPS with
+`pgrep -af Runner.Worker` first and wait for running jobs to finish.
 
 ## Verify before claiming
 

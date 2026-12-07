@@ -4,7 +4,7 @@ One directory per machine.
 
 | Path | Kind |
 |---|---|
-| `vps/hostinger/` | Production VPS — the four KYA apps |
+| `vps/hostinger/` | Production VPS — Hermes behind Caddy, GitHub Actions runners |
 | `vps/digitalocean/` | DigitalOcean VPS |
 | `workstation/vivobook/` | NixOS laptop (Asus) |
 | `workstation/pc/` | NixOS desktop — hardware config still a placeholder |
