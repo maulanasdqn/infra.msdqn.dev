@@ -67,10 +67,17 @@ activation. Keep the two in sync; drift is a package waiting to be deleted.
 
 Tailscale used to be a `brews` entry running as a root `brew services` daemon.
 It now comes from nixpkgs through nix-darwin's `services.tailscale`; see
-`../services/README.md`. On `cleanup = "zap"` Macs the first switch without the
-entry uninstalled the formula. On `"none"` Macs (the Mac mini) the formula
-stays until `brew uninstall tailscale` is run by hand, and its CLI in
-`/opt/homebrew/bin` shadows the nixpkgs one on `PATH` until then.
+`../services/README.md`. On `"none"` Macs (the Mac mini) the formula stays
+until it is removed by hand, and its CLI in `/opt/homebrew/bin` shadows the
+nixpkgs one on `PATH` until then.
+
+`brew uninstall tailscale` fails with `Could not remove tailscale keg!`: the
+keg's `bin/` and `tailscaled` became root-owned while the formula ran as a root
+`brew services` daemon, and `brew` runs as the user. On `cleanup = "zap"` Macs
+the same error stops the switch at `Homebrew bundle...`, before home-manager
+and `postActivation` run. Remove the keg with
+`sudo rm -rf /opt/homebrew/Cellar/tailscale` and switch again. The new daemon
+is already running by then, from `/nix/store`, so nothing uses the keg.
 
 ## Left out on `macbook-mrscraper`
 
