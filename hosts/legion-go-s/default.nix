@@ -35,10 +35,6 @@
   boot = {
     loader.timeout = 0;
     consoleLogLevel = 3;
-    initrd = {
-      verbose = false;
-      systemd.enable = true;
-    };
     plymouth = {
       enable = true;
       theme = "bgrt";

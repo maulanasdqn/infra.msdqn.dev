@@ -42,7 +42,10 @@ README.
   logo on screen from power-on, with a spinner, until Steam starts.
   `jovian.steam.updater.splash = "bgrt"` makes Steam's own loading screen show
   the same logo. The default `steamos` splash crops the Deck artwork to 16:9 on
-  this 16:10 panel. The systemd initrd hands off to Plymouth cleanly.
+  this 16:10 panel. The systemd initrd hands off to Plymouth cleanly. It is
+  the only initrd NixOS 27.05 has, so `boot.initrd.systemd.enable` and
+  `boot.initrd.verbose` are gone from the config; the kernel parameters below
+  do the silencing on their own.
   `quiet`, `loglevel=3` and the `udev`/`show_status` parameters keep kernel
   and systemd text off the screen. A failed unit still prints, because
   `show_status=auto` shows errors.

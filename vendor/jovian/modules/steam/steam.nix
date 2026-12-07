@@ -62,6 +62,7 @@ in
         pkgs.jovianPackages.gamescope-session
         pkgs.jovianPackages.holo-polkit-helpers
         pkgs.jovianPackages.steamos-manager
+        pkgs.scx.rustscheds
       ];
 
       systemd.packages = [
@@ -76,12 +77,24 @@ in
         enable = true;
         package = pkgs.jovianPackages.inputplumber;
       };
-      services.scx = {
-        enable = lib.mkDefault true;
-        package = pkgs.scx.rustscheds;
-        scheduler = "scx_lavd";
+      systemd.services.scx = {
+        description = "SCX scheduler daemon";
+        wantedBy = lib.mkForce [ ];
+        unitConfig = {
+          ConditionPathIsDirectory = "/sys/kernel/sched_ext";
+          StartLimitIntervalSec = 30;
+          StartLimitBurst = 2;
+        };
+        environment = {
+          SCX_SCHEDULER = "scx_lavd";
+          SCX_FLAGS = "";
+        };
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${pkgs.bash}/bin/bash -c 'exec ${pkgs.scx.rustscheds}/bin/\${SCX_SCHEDULER_OVERRIDE:-$SCX_SCHEDULER} \${SCX_FLAGS_OVERRIDE:-$SCX_FLAGS}'";
+          Restart = "on-failure";
+        };
       };
-      systemd.services.scx.wantedBy = lib.mkForce [ ];
       services.orca.enable = lib.mkDefault true;
 
       systemd.user.services.orca.serviceConfig.EnvironmentFile = "%t/gamescope-environment";

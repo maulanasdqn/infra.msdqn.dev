@@ -19,7 +19,6 @@
     k6
     uv
     grpcurl
-    minio-client
     cargo-zigbuild
     nasm
     duti
@@ -33,6 +32,7 @@
     "postgresql@17"
     "php@8.3"
     "gstreamer"
+    "minio-mc"
   ];
 
   homebrew.casks = [

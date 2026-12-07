@@ -25,8 +25,7 @@ to survive the first switch. They are host-local so the other Macs do not pick
 them up.
 
 From nixpkgs, through home-manager: `awscli2`, `kubectl`, `k6`, `uv`,
-`grpcurl`, `minio-client` (the `mc` binary, config in `~/.mc`),
-`cargo-zigbuild`, `nasm`, `duti`, `tree-sitter` (the CLI), `go`, `nixfmt`,
+`grpcurl`, `cargo-zigbuild`, `nasm`, `duti`, `tree-sitter` (the CLI), `go`, `nixfmt`,
 `opencode`. `zig` is not listed: nixpkgs wraps `cargo-zigbuild` with its own
 `zig` on `PATH`, and on Homebrew `zig` was only ever a dependency of
 `cargo-zigbuild`.
@@ -49,6 +48,7 @@ From Homebrew, because their state or update model is tied to Homebrew:
 | `postgresql@17` | Its data directory is `/opt/homebrew/var/postgresql@17`, and it runs with `brew services`. |
 | `php@8.3` | Its `php.ini` and pecl extensions are under `/opt/homebrew/etc/php/8.3`. |
 | `gstreamer` | Homebrew's formula bundles the base/good/bad/ugly plugin sets. nixpkgs' `gst_all_1.gstreamer` is the core only. |
+| `minio-mc` | The `mc` binary, config in `~/.mc`. nixpkgs removed `minio-client` (abandoned upstream, unfixed security issues), so it comes from Homebrew's formula instead. |
 | `gcloud-cli` cask | `gcloud components install` writes into the SDK directory, which a read-only `/nix/store` copy refuses. |
 | `kitty` cask | GUI app. Its config in `~/.config/kitty` is not managed here. |
 

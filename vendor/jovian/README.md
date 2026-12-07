@@ -68,6 +68,11 @@ Upstream changes do not arrive on their own. To pull a newer commit:
 4. Remove the temporary input and bump the commit in this README.
 
 The jump past `c627ed9` needs `nixpkgs` at 27.05pre or newer for the whole repo.
+Since the 2026-12-07 bump the repo's `nixpkgs` is 27.05 (2026-12-01), so that
+constraint no longer holds anything back; `20fc34c` now runs on a newer
+`nixpkgs` than upstream tested it with, and the `steam.nix` row below is the
+only fix that took. That pairing has evaluated but not yet been built or booted
+on the device.
 
 ## Local changes
 
@@ -83,6 +88,7 @@ them when updating, unless upstream has picked them up.
 | `modules/steamos/sysctl.nix` | add `net.ipv4.tcp_mtu_probing = 1` | SteamOS `20-mtu-probing.conf`. |
 | `modules/steamos/sysctl.nix` | THP `enabled=always`, `defrag=madvise`, `shmem_enabled=advise`, MGLRU on (tmpfiles) | The values SteamOS runs with. Set at runtime so they hold whatever the kernel config defaults are. |
 | `modules/steamos/bluetooth.nix` | `options btusb reset=1` | Shipped by SteamOS's `bluez` package (`bluetooth-usb.conf`). |
+| `modules/steam/steam.nix` | `services.scx` → a hand-written `systemd.services.scx` plus `pkgs.scx.rustscheds` in `environment.systemPackages` | nixpkgs of 2026-12-01 removed the `services.scx` module (it points at `services.scx-loader`, a different daemon). The unit copies what the old module generated — same `ExecStart` with `SCX_SCHEDULER_OVERRIDE`/`SCX_FLAGS_OVERRIDE`, same `sched_ext` condition and start limits — and keeps `wantedBy` empty, so `lavd` stays installed but not started. Upstream made the same move after `20fc34c`; take theirs when updating. |
 
 Not carried over from SteamOS, on purpose:
 
