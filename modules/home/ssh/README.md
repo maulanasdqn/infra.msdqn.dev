@@ -18,11 +18,22 @@ Inbound keys are set via `users.users.<name>.openssh.authorizedKeys.keys` in
 
 ## Tailnet hosts
 
-`raspi`, `msdqn` (the Hostinger VPS) and `legion-go-s` (user `deck`) point at
-their Tailscale MagicDNS names under `tail17c1ab.ts.net`, so `ssh raspi`,
-`ssh msdqn` and `ssh legion-go-s` work from any network. On macOS the names resolve through the `/etc/resolver` file from
+`raspi`, `msdqn` (the Hostinger VPS), `legion-go-s` (user `deck`), `mac-m4`,
+`mac-m5`, `legion` and `vivobook` point at their Tailscale MagicDNS names under
+`tail17c1ab.ts.net`, so `ssh <host>` works from any network. On macOS the names
+resolve through the `/etc/resolver` file from
 `modules/darwin/services/tailscale.nix`.
 
-All three run Tailscale SSH (`tailscale up --ssh`). While the tailnet ACL uses
-`"action": "check"`, a new session prints a login URL and waits for browser
-approval.
+Two aliases differ from their tailnet node name: `legion` is a second alias
+for `legion-go-s`, kept because Herdr registered the machine under that name,
+and `vivobook` is `skylalaptop` (user `msdqn`).
+
+Herdr (`hc machine add <host>`) reaches remote machines through these aliases
+and runs SSH non-interactively, so it cannot answer a first-connection host
+key prompt. The tailnet hosts therefore set `StrictHostKeyChecking accept-new`:
+an unknown key is recorded on first use, but a changed key is still refused.
+
+The NixOS hosts and the Macs run Tailscale SSH (`tailscale up --ssh`);
+`vivobook` is Windows and answers with its own OpenSSH server. While the
+tailnet ACL uses `"action": "check"`, a new Tailscale SSH session prints a
+login URL and waits for browser approval.
