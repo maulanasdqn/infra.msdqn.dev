@@ -28,6 +28,11 @@ Two aliases differ from their tailnet node name: `legion` is a second alias
 for `legion-go-s`, kept because Herdr registered the machine under that name,
 and `vivobook` is `skylalaptop` (user `msdqn`).
 
+`mrscraper34` (user `mrscraper34`) is not ours: it belongs to another tailnet
+(`tail923739.ts.net`) and is shared into this one, so it keeps that tailnet's
+MagicDNS name. The Macs route that domain to MagicDNS with a second
+`/etc/resolver` file, see `modules/darwin/services/tailscale.nix`.
+
 Herdr (`hc machine add <host>`) reaches remote machines through these aliases
 and runs SSH non-interactively, so it cannot answer a first-connection host
 key prompt. The tailnet hosts therefore set `StrictHostKeyChecking accept-new`:

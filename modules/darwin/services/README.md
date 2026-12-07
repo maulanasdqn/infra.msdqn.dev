@@ -28,6 +28,11 @@ Use the full name, for example `ssh ms@raspi.tail17c1ab.ts.net`. Short names
 like `raspi` are not covered. If the tailnet is renamed, change the file name
 to the new `MagicDNSSuffix` (`tailscale status --json`).
 
+A second file, `/etc/resolver/tail923739.ts.net`, does the same for machines
+shared in from another tailnet. A shared machine keeps its home tailnet's
+MagicDNS name, and MagicDNS here still answers for it. `mrscraper34` is the one
+in use.
+
 ## Tailscale SSH
 
 `tailscale.nix` also adds a `postActivation` step that runs

@@ -48,6 +48,11 @@
           User = "msdqn";
           StrictHostKeyChecking = "accept-new";
         };
+        "mrscraper34" = {
+          HostName = "mrscraper34.tail923739.ts.net";
+          User = "mrscraper34";
+          StrictHostKeyChecking = "accept-new";
+        };
         "poco-f3" = {
           HostName = "127.0.0.1";
           Port = 8022;
