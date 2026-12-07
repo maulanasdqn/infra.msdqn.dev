@@ -13,13 +13,16 @@ setting, not merely risky.
 
 | Setting | Value | Reasoning |
 |---|---|---|
-| `max-jobs` | 4 | Concurrent derivations. Peak memory is roughly per-job, so this caps RAM, not CPU. |
-| `cores` | 2 | Threads per job → 8 total, close to the 4 P-cores plus headroom. Beyond this work spills onto E-cores, which are much slower for compilation. |
-| `max-substitution-jobs` | 32 | This Mac substitutes far more than it builds. Downloads are I/O bound and cheap in memory. |
-| `http-connections` | 50 | Same reasoning — parallel fetch is the real bottleneck for a config machine. |
+| `max-jobs` | `auto` (10) | Concurrent derivations, one per core. Peak memory is roughly per-job, so this is the setting to lower if the Mac swaps. |
+| `cores` | 4 | Threads per job, the P-core count. Worst case is 40 threads, not the default's 100. |
+| `max-substitution-jobs` | 64 | This Mac substitutes far more than it builds. Downloads are I/O bound and cheap in memory. |
+| `http-connections` | 128 | Same reasoning — parallel fetch is the real bottleneck for a config machine. |
 | `keep-going` | true | Build everything buildable before reporting failure. |
 | `warn-dirty` | false | Silences the dirty-tree warning on every local eval. |
 | `download-attempts` | 3 | Retry a failed substitute download before giving up, so one flaky fetch doesn't fail the whole switch. |
+
+The first version of this table was `max-jobs = 4`, `cores = 2`, 32
+substitution jobs and 50 HTTP connections. All four were raised later.
 
 `profiles/server.nix` makes the same trade in the other direction for the VPS
 (`max-jobs = 1`, `cores = 2`) because that box has less RAM still.
