@@ -17,6 +17,17 @@ migration branch never runs again, so the setting is inert after the first
 switch. `mkForce` is needed because `flake.nix` already defines the option at
 normal priority.
 
+## Nix build parallelism
+
+The same `determinateNix.customSettings` as `../beast/` (see its README). Like
+the M5, the M2 has 4 performance cores and 16 GB, so `cores = 4` holds each
+job to the P-core count. `max-jobs = "auto"` resolves to 8 here. The substitution
+and download settings matter more than the build ones, because this Mac
+substitutes almost everything it switches to.
+
+Before this, the host ran Determinate's defaults: `max-jobs = 8`, `cores = 0`
+(every core per job), 16 substitution jobs and 25 HTTP connections.
+
 ## Host-only packages
 
 These were installed by hand before nix-darwin. `cleanup = "zap"` uninstalls
