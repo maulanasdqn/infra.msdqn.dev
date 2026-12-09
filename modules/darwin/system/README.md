@@ -31,3 +31,30 @@ keymap** — machine-wide effects that would hit every account, which is why the
 never apply to the shared Mac mini.
 
 See `../README.md` for the full list of what the flag controls.
+
+## Caps Lock ⇄ Escape swap
+
+`system.keyboard.userKeyMapping` swaps Caps Lock (`30064771129` =
+`0x700000039`) and Escape (`30064771113` = `0x700000029`). A `hidutil` mapping
+does not survive a reboot, so the `keyboard-remap` LaunchDaemon sets the same
+`UserKeyMapping` again at boot.
+
+**Do not also remap Caps Lock in System Settings → Keyboard → Modifier Keys.**
+macOS stores that per keyboard in the current-host global domain as
+`com.apple.keyboard.modifiermapping.<vendor>-<product>-0` (the built-in keyboard
+on Apple Silicon is `0-0-0`), and it stacks with the swap here. With Caps Lock
+→ Escape set there, the MacBook ended up with Escape acting as Caps Lock and
+Caps Lock no longer acting as Escape. A Mac that was set up by hand before its
+first nix-darwin switch may still carry that setting.
+
+Check for it and clear it without logging out:
+
+```sh
+defaults -currentHost read -g | grep -A6 modifiermapping
+defaults -currentHost delete -g com.apple.keyboard.modifiermapping.0-0-0
+hidutil property --matching '{"Built-In":true,"PrimaryUsagePage":1,"PrimaryUsage":6}' \
+  --set '{"HIDKeyboardModifierMappingPairs":[]}'
+```
+
+Afterwards `hidutil property --get UserKeyMapping` should show only the two
+swap pairs above.
