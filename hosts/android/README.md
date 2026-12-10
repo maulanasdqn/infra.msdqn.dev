@@ -10,8 +10,19 @@ the ones that are.
 
 | Host      | Device                | Nix runs             | Imports `default.nix` |
 | --------- | --------------------- | -------------------- | --------------------- |
-| `honor`   | HONOR X9c (BRP-NX1)   | nix-on-droid / proot | yes                   |
+| `honor`   | HONOR X9c (BRP-NX1)   | nix-on-droid / proot | yes, through `phone/` |
+| `poco-m4-pro` | POCO M4 Pro (`fleur`) | nix-on-droid / proot | yes, through `phone/` |
+| `redmi-note-10-pro` | Redmi Note 10 Pro (`sweet`) | nix-on-droid / proot | yes, through `phone/` |
 | `poco-f3` | POCO F3 (`alioth`)    | natively at `/nix`   | **no**                |
+
+The three proot phones share one module, `phone/`, which also gives them sshd
+on port 8022. The Redmi is rooted (custom Android 16 ROM) and could run Nix
+natively like `poco-f3`; it uses proot for now, the same as the others.
+
+The Galaxy A01 (`SM-A015F`, tailnet `galaxy-a01`) cannot be a Nix host: its
+Android is 32-bit only (`armeabi-v7a`), and Nix-on-Droid ships no 32-bit
+build. A native armv7 Nix would have no binary cache, and the phone has
+1.8 GB of RAM and 2.7 GB free.
 
 `honor` has a permanently locked bootloader, so proot is the only option.
 `poco-f3` is unlocked and rooted, so `/nix` is a real bind mount and Nix runs

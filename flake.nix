@@ -485,21 +485,27 @@
               inherit extraSpecialArgs;
               modules = [ hostModule ];
             };
+
+          mkProotPhone =
+            hostModule:
+            mkNixOnDroid {
+              inherit hostModule;
+              pkgsSrc = nixpkgs-stable;
+              extraSpecialArgs = {
+                inherit claude-code sshKeys;
+
+                nixvim = nixvim-stable;
+                nixpkgs = nixpkgs-stable;
+              };
+            };
         in
         {
           default = mkNixOnDroid { hostModule = ./hosts/android; };
           android = mkNixOnDroid { hostModule = ./hosts/android; };
 
-          honor = mkNixOnDroid {
-            hostModule = ./hosts/android/honor;
-            pkgsSrc = nixpkgs-stable;
-            extraSpecialArgs = {
-              inherit claude-code;
-
-              nixvim = nixvim-stable;
-              nixpkgs = nixpkgs-stable;
-            };
-          };
+          honor = mkProotPhone ./hosts/android/honor;
+          poco-m4-pro = mkProotPhone ./hosts/android/phone;
+          redmi-note-10-pro = mkProotPhone ./hosts/android/phone;
         };
 
       homeConfigurations = {

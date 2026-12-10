@@ -2,7 +2,9 @@
 
 nix-on-droid host. Bootloader is **permanently locked**, so no custom ROM.
 
-Imports the shared nix-on-droid base from `../default.nix`.
+All of its configuration is the shared proot phone module in `../phone`,
+which imports the nix-on-droid base from `../default.nix`. This directory
+keeps only what is specific to the device (`debloat/`).
 
 ## Shell and NIX_PATH
 
