@@ -4,7 +4,8 @@
 |---|---|
 | `cli.nix` | Shared CLI toolset, no GUI |
 | `nixos.nix` | GUI / desktop-only apps |
-| `darwin.nix` | macOS-only packages and session variables |
+| `dev.nix` | Dev tools and session variables shared by the Macs and the Legion Go S |
+| `darwin.nix` | Imports `dev.nix` for the Mac user |
 
 `cli.nix` is imported both by the workstation home config **and** directly by
 nix-on-droid (`honor`), so phone and desktop get the same command-line tools.
@@ -14,13 +15,29 @@ code — see `../neovim/README.md` for why mobile is sensitive to that.
 `nixos.nix` is workstation-specific and pulls in the shared CLI set alongside
 the desktop applications.
 
-## Work tools in `darwin.nix`
+## `dev.nix`
 
-`awscli2`, `kubectl`, `k6`, `uv`, `grpcurl`, `cargo-zigbuild`, `nasm`, `duti`,
-`tree-sitter` (the CLI), `go`, `nixfmt` and `opencode` install on every Mac.
-They started as MacBook-only (`hosts/darwin/macbook-mrscraper`) and were made
-shared on 2026-12-10. The Mac mini had Homebrew copies of `go`, `k6`,
-`kubernetes-cli` and `protobuf`; zap removes those, and these take over.
+A plain home-manager module, so it can be imported from any home config:
+`darwin.nix` imports it for every Mac, and `hosts/legion-go-s/apps.nix` for the
+`deck` user on the Legion Go S. It was the body of `darwin.nix` until
+2026-12-10; the move changed only the order of the Macs' package list. Their
+sorted package paths, session variables and `PATH` entries evaluated identical
+before and after, and the MacBook's rebuilt system had an empty
+`nix store diff-closures` against the running one.
+
+`xcodes` and `duti` are macOS-only and sit behind
+`stdenv.hostPlatform.isDarwin`. `enableRust`, `enableVolta` and `enableGolang`
+are module arguments with a `false` default. The Macs get them from
+`mkDarwinSpecialArgs` and the Legion Go S from `legionGoSSpecialArgs`, both
+fed by `config.local.nix`.
+
+## Work tools in `dev.nix`
+
+`awscli2`, `kubectl`, `k6`, `uv`, `grpcurl`, `cargo-zigbuild`, `nasm`,
+`tree-sitter` (the CLI), `go`, `nixfmt` and `opencode` install on every Mac and
+on the Legion Go S, `duti` on the Macs only. They started as MacBook-only
+(`hosts/darwin/macbook-mrscraper`) and were made shared on 2026-12-10. The Mac mini had Homebrew copies of `go`,
+`k6`, `kubernetes-cli` and `protobuf`; zap removes those, and these take over.
 
 `zig` is not listed: nixpkgs wraps `cargo-zigbuild` with its own `zig` on
 `PATH`.
@@ -57,8 +74,10 @@ those handlers would have to change too.
 
 ## `bear` on darwin
 
-`darwin.nix` overrides nixpkgs' `bear` (4.2.3, nixpkgs 2026-10-16) in two ways.
-Without them it does not build on macOS:
+`dev.nix` overrides nixpkgs' `bear` (4.2.3, nixpkgs 2026-10-16) in two ways,
+on darwin only. Linux takes the stock package, which builds and is in the
+binary cache; the override would only force a local rebuild there. Without
+the override it does not build on macOS:
 
 - **`postInstall`**: the upstream recipe runs `mv $out/lib/libexec.so`, which is
   the Linux filename. On macOS the preload library is `libexec.dylib`, so the

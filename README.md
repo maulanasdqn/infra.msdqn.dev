@@ -68,6 +68,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
         ├── darwin.nix              # macOS home entry point
         ├── nixos.nix               # NixOS home entry point
         ├── packages/
+        │   ├── dev.nix             # dev tools shared by the Macs and the Legion Go S
         │   ├── darwin.nix          # macOS packages
         │   └── nixos.nix           # NixOS packages
         ├── hyprland/               # NixOS-only (Wayland compositor)

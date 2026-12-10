@@ -8,6 +8,13 @@ nix-darwin configuration, split by concern.
 | `system/` | System-level settings, single-owner tweaks |
 | `homebrew/` | Homebrew integration |
 | `services/` | LaunchDaemons (PostgreSQL) |
+| `android.nix` | Android SDK, NDK, JDK 17, Gradle, Kotlin, scrcpy |
+
+`android.nix` is also imported by `hosts/legion-go-s/apps.nix`, so it must stay
+valid on NixOS. Everything in it is a plain NixOS option today
+(`environment.systemPackages`, `environment.variables`, `nixpkgs.config`).
+The workstations use the heavier `../nixos/android.nix` instead, which adds the
+emulator, system images and Android Studio.
 
 ## `enableAggressiveTweaks`
 

@@ -292,6 +292,10 @@
           nixvim
           sshKeys
           claude-code
+          clan-core
+          enableRust
+          enableVolta
+          enableGolang
           ;
       };
 

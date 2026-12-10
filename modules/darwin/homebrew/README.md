@@ -50,6 +50,13 @@ The `android-ndk` cask (NDK r30, 3.1 GB on the Mac mini) is left out too.
 `../android.nix` already ships NDK 27.2 from nixpkgs on every Mac and points
 `ANDROID_NDK_ROOT` at it. The Mac mini's first zap switch removes the cask.
 
+## Linux equivalents on the Legion Go S
+
+`hosts/legion-go-s/apps.nix` installs the nixpkgs equivalent of every formula
+and cask here that has one, so the handheld has the same apps. When adding a
+package here, add its nixpkgs counterpart there too, or note in that host's
+README why there is none.
+
 ## `homebrew.taps` must mirror `nix-homebrew.taps`
 
 `taps = builtins.attrNames config.nix-homebrew.taps` is load-bearing, not

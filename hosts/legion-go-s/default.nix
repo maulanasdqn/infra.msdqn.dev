@@ -8,6 +8,7 @@
   imports = [
     ./hardware.nix
     ./disk-config.nix
+    ./apps.nix
     ../../profiles/base.nix
   ];
 

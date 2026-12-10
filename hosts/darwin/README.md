@@ -15,6 +15,9 @@ machine-wide behaviour — firmware NVRAM boot-args, HID remap, global power
 management, system-wide PostgreSQL and Homebrew `cleanup = "zap"`. See
 `../../modules/darwin/README.md`.
 
+The Legion Go S installs the same apps from nixpkgs; see
+`../legion-go-s/README.md`.
+
 ## Apps outside Homebrew
 
 Some apps are installed by hand and are invisible to `cleanup = "zap"`:

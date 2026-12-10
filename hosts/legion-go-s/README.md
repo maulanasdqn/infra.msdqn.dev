@@ -12,6 +12,7 @@ The directory serves two configurations from one user environment:
 | `home.nix` | both | The `deck` user: zsh, starship, nixvim, git, CLI tools |
 | `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS + Jovian, replacing SteamOS |
+| `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs, from nixpkgs |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
@@ -165,6 +166,52 @@ server, so this goes through Windows OpenSSH with `deck`'s own key
 an administrator, so the public key is in
 `C:\ProgramData\ssh\administrators_authorized_keys`, not in the user's
 `~/.ssh/authorized_keys`.
+
+### Same apps as the Macs (`apps.nix`)
+
+Since 2026-12-10 the device installs what the Macs install, from nixpkgs:
+
+- `modules/home/packages/dev.nix`, the Macs' dev tool list (`awscli2`,
+  `kubectl`, `go`, `rustup`, `volta`, `google-cloud-sdk`, …) with the same
+  session variables and `PATH` entries.
+- `modules/darwin/android.nix`: Android SDK (platforms 34 and 35, NDK 27.2),
+  JDK 17, Gradle, Kotlin and scrcpy, with `ANDROID_HOME` and `JAVA_HOME`.
+- The three Nerd Fonts from `modules/darwin/fonts`.
+- `glab` and `clan-cli`, which the Macs have system-wide.
+- The nixpkgs equivalent of each Homebrew formula and cask:
+
+| Mac (Homebrew) | Here (nixpkgs) |
+|---|---|
+| `chromium`, `slack`, `postman`, `discord`, `kitty`, `mitmproxy`, `proton-pass` | same name |
+| `obs` | `obs-studio` |
+| `protonvpn` | `protonvpn-gui` |
+| `pritunl` | `pritunl-client`, plus its root daemon `pritunl-client.service`, which the GUI talks to |
+| `microsoft-teams` | `teams-for-linux`, unofficial: Microsoft has no Linux desktop app |
+| `figma` | `figma-linux`, unofficial: Figma has no Linux desktop app |
+| `helium-browser`, `herdr-app` | already in `home.nix` |
+| `postgresql@17`, `php@8.3`, `poppler` | `postgresql_17`, `php83`, `poppler-utils` (packages only, no database service, as on the Macs) |
+| `apktool`, `jadx`, `maven`, `shaderc` | same name |
+| `gstreamer` | `gst_all_1.gstreamer` plus the base, good, bad and ugly plugin sets, which the Homebrew formula bundles |
+| `llama.cpp` | `llama-cpp-vulkan`, so it runs on the Radeon 680M as the Mac build runs on Metal |
+| Colima and the Docker CLI (`modules/home/docker`) | `virtualisation.docker` with `enableOnBoot = false`. The daemon is socket-activated: it starts on the first `docker` command, not at boot. `deck` is in the `docker` group. |
+
+Left out:
+
+- `xcodes`, `duti`, `xcodegen`, `swiftlint`: macOS-only.
+- `proton-drive`: Proton has no Linux client, and nixpkgs has none.
+- `minio-mc`: nixpkgs removed `minio-client` (abandoned upstream). `awscli2`
+  talks to the same S3 API.
+- `python@3.12`: it would put 3.12 ahead of the system `python3` (3.14) on
+  `deck`'s `PATH`. `uv python install 3.12` gives a 3.12 when one is needed.
+- `microsoft-edge`: the Mac mini's alone.
+
+`programs.nix-ld` is on so that what Volta, uv and npm download runs. Those
+tools fetch prebuilt, dynamically linked binaries (Node.js releases, Python
+builds, native npm modules) that ask for `/lib64/ld-linux-x86-64.so.2`, which
+NixOS does not have without it.
+
+`apps.nix` is imported only from `default.nix`. `steamos.nix` does not see it,
+so the SteamOS package list stays lean.
 
 ### EmuDeck
 
