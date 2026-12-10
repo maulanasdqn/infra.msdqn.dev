@@ -326,7 +326,7 @@
 
           macmini-mrscraper = mkDarwinMachine {
             hostModule = ./hosts/darwin/macmini-mrscraper;
-            aggressive = false;
+            aggressive = true;
           };
 
           macbook-mrscraper = mkDarwinMachine {

@@ -11,8 +11,7 @@ One directory per machine.
 | `android/honor/` | nix-on-droid on HONOR X9c |
 | `legion-go-s/` | Lenovo Legion Go S — NixOS + vendored Jovian; standalone home-manager while it still runs SteamOS |
 
-Darwin hosts are defined directly in `flake.nix` rather than here; see the root
-README for the `enableAggressiveTweaks` split between the single-owner MacBook
-and the shared Mac mini.
+Darwin hosts are instantiated in `flake.nix` from the host modules in
+`darwin/`; all three Macs share one config. See `darwin/README.md`.
 
 Each host imports a profile from `../profiles/` rather than restating policy.

@@ -36,10 +36,22 @@
         android-tools
         xcodes
         protobuf
+        awscli2
+        kubectl
+        k6
+        uv
+        grpcurl
+        cargo-zigbuild
+        nasm
+        duti
+        tree-sitter
+        go
+        nixfmt
+        opencode
       ]
       ++ lib.optionals enableRust [ rustup ]
       ++ lib.optionals enableVolta [ volta ]
-      ++ lib.optionals enableGolang [ go gopls ];
+      ++ lib.optionals enableGolang [ gopls ];
 
     home.sessionVariables =
       {

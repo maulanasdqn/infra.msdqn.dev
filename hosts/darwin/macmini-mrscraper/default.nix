@@ -1,4 +1,4 @@
-{ username, ... }:
+{ lib, username, ... }:
 {
   networking = {
     computerName = "Mac mini Mrscraper";
@@ -14,11 +14,7 @@
     http2 = false;
   };
 
-  power.sleep = {
-    computer = "never";
-    display = "never";
-    harddisk = "never";
-  };
+  power.sleep.display = lib.mkForce "never";
 
   home-manager.users.${username}.targets.darwin.currentHostDefaults."com.apple.screensaver".idleTime =
     0;
@@ -36,19 +32,5 @@
       ];
       RunAtLoad = true;
     };
-  };
-
-  system.keyboard = {
-    enableKeyMapping = true;
-    userKeyMapping = [
-      {
-        HIDKeyboardModifierMappingSrc = 30064771129;
-        HIDKeyboardModifierMappingDst = 30064771113;
-      }
-      {
-        HIDKeyboardModifierMappingSrc = 30064771113;
-        HIDKeyboardModifierMappingDst = 30064771129;
-      }
-    ];
   };
 }

@@ -1,8 +1,13 @@
 {
+  config,
   lib,
   enableAggressiveTweaks ? false,
   ...
 }:
+let
+  displaySleepOnPower =
+    if config.power.sleep.display == "never" then "0" else toString config.power.sleep.display;
+in
 {
 
   launchd.daemons = lib.mkIf enableAggressiveTweaks {
@@ -102,7 +107,7 @@
             /usr/bin/pmset -a standby 0
             /usr/bin/pmset -a autopoweroff 0
 
-            /usr/bin/pmset -c sleep 0 displaysleep 10 disksleep 0 \
+            /usr/bin/pmset -c sleep 0 displaysleep ${displaySleepOnPower} disksleep 0 \
               powernap 0 lowpowermode 0 womp 0 tcpkeepalive 0
 
             /usr/bin/pmset -b sleep 10 displaysleep 5 disksleep 5 \

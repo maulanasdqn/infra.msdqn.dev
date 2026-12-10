@@ -14,6 +14,27 @@ code — see `../neovim/README.md` for why mobile is sensitive to that.
 `nixos.nix` is workstation-specific and pulls in the shared CLI set alongside
 the desktop applications.
 
+## Work tools in `darwin.nix`
+
+`awscli2`, `kubectl`, `k6`, `uv`, `grpcurl`, `cargo-zigbuild`, `nasm`, `duti`,
+`tree-sitter` (the CLI), `go`, `nixfmt` and `opencode` install on every Mac.
+They started as MacBook-only (`hosts/darwin/macbook-mrscraper`) and were made
+shared on 2026-12-10. The Mac mini had Homebrew copies of `go`, `k6`,
+`kubernetes-cli` and `protobuf`; zap removes those, and these take over.
+
+`zig` is not listed: nixpkgs wraps `cargo-zigbuild` with its own `zig` on
+`PATH`.
+
+Three look covered elsewhere but are not:
+
+- `go` is listed unconditionally, and `enableGolang` (set `false` for every
+  machine in `config.local.nix`) now adds only `gopls` and the
+  `GOPATH`/`GOBIN` session variables. Go's default `GOPATH` is `~/go` anyway.
+- `nixfmt` is in the nixvim formatter config, which uses its own store path,
+  so it is not on `PATH`.
+- `opencode` is only expected at `~/.opencode/bin` (its curl installer), which
+  is still on `home.sessionPath` but not used on these Macs.
+
 ## Browsers
 
 Helium (packaged locally in `../../../pkgs/helium-browser`) is the only browser.

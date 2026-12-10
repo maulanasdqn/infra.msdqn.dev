@@ -7,13 +7,22 @@ One directory per Mac. Each is instantiated through `mkDarwinMachine` in
 | Host | Machine | `enableAggressiveTweaks` |
 |---|---|---|
 | `beast/` | Apple M5, 10 cores (4P + 6E), 16 GB | true |
-| `macbook-mrscraper/` | Apple M2 MacBook Air, 8 cores (4P + 4E), 16 GB, single-owner | true |
-| Mac mini | shared with a second account | false |
+| `macbook-mrscraper/` | Apple M2 MacBook Air, 8 cores (4P + 4E), 16 GB | true |
+| `macmini-mrscraper/` | Apple M4 Mac mini, 10 cores (4P + 6E), 16 GB | true |
 
-`enableAggressiveTweaks` gates machine-wide behaviour — firmware NVRAM
-boot-args, HID remap, global power management, system-wide PostgreSQL and
-Homebrew `cleanup = "zap"`. See `../../modules/darwin/README.md`.
+All three Macs run the same settings, packages and Nix tuning. The flag gates
+machine-wide behaviour — firmware NVRAM boot-args, HID remap, global power
+management, system-wide PostgreSQL and Homebrew `cleanup = "zap"`. See
+`../../modules/darwin/README.md`.
 
-Host modules are the right place for **machine-specific** settings such as Nix
-build parallelism, because the Macs differ in core count and RAM. Shared policy
-belongs in `modules/`.
+Keep shared policy in `modules/`. A host module holds only what is true of that
+one machine and cannot be shared:
+
+| Host | Host-only setting | Why |
+|---|---|---|
+| all | `networking` names | Identity. |
+| `macbook-mrscraper/` | `nix-homebrew.autoMigrate = mkForce true` | One-time takeover of a hand-installed Homebrew; inert since. |
+| `macbook-mrscraper/` | no `swiftlint`, no `chromium` (gated in `modules/darwin/homebrew`) | Cannot install there: no full Xcode, and the cask is disabled upstream. |
+| `macmini-mrscraper/` | `microsoft-edge` cask | Used on the mini only. |
+| `macmini-mrscraper/` | `http2 = false` | Works around a fetcher hang seen on that machine. |
+| `macmini-mrscraper/` | never sleeps, display never sleeps | It is the always-on box reached over Tailscale; the laptops must sleep. |

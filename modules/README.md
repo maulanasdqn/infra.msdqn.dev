@@ -71,9 +71,9 @@ Two things to know:
 - The daemon reads `trusted-users` **at startup**. After changing it, restart
   with `sudo launchctl kickstart -k system/systems.determinate.nix-daemon`, or
   the setting appears in `nix config show` while still not taking effect.
-- A trusted user can add substituters and insert store paths. On a single-owner
-  Mac that is no escalation — they already have sudo. On the shared Mac mini
-  only that machine's own primary user becomes trusted, not the second account.
+- A trusted user can add substituters and insert store paths. Every Mac here
+  has a single account that already has sudo, so that is no escalation. On a
+  Mac shared with another account, only the primary user becomes trusted.
 
 `connect-timeout = 5` (down from 15) so an unreachable substituter fails over
 quickly instead of stalling every fetch.
@@ -84,6 +84,41 @@ quickly instead of stalling every fetch.
 experimental features enable Determinate's parallel evaluator.
 `download-buffer-size` is raised to 128 MiB because the default is small enough
 to bottleneck substitution on a fast connection.
+
+### Build parallelism
+
+The same on every Mac. All three have 16 GB and 4 performance cores (M2: 4P +
+4E, M4 and M5: 4P + 6E), so one set of numbers fits. Until 2026-12-10 these
+lived in `hosts/darwin/beast` and `hosts/darwin/macbook-mrscraper`, and the
+Mac mini ran Determinate's defaults.
+
+RAM is the binding constraint, not cores. Determinate's defaults resolve to
+`max-jobs` = one per core with `cores = 0` (unlimited threads per job), which
+on a 10-core Mac permits **up to 100 concurrent compile threads**. On 16 GB
+that swaps rather than computes — beast already sat at ~3 GB of its 4 GB swap
+in ordinary use, so the default is actively slower than a lower setting, not
+merely risky.
+
+| Setting | Value | Reasoning |
+|---|---|---|
+| `max-jobs` | `auto` (8 or 10) | Concurrent derivations, one per core. Peak memory is roughly per-job, so this is the setting to lower if a Mac swaps. |
+| `cores` | 4 | Threads per job, the P-core count. Worst case is 40 threads, not the default's 100. |
+| `max-substitution-jobs` | 64 | These Macs substitute far more than they build. Downloads are I/O bound and cheap in memory. |
+| `http-connections` | 128 | Same reasoning — parallel fetch is the real bottleneck for a config machine. |
+| `keep-going` | true | Build everything buildable before reporting failure. |
+| `warn-dirty` | false | Silences the dirty-tree warning on every local eval. |
+| `download-attempts` | 3 | Retry a failed substitute download before giving up, so one flaky fetch doesn't fail the whole switch. |
+
+The first version of this table was `max-jobs = 4`, `cores = 2`, 32
+substitution jobs and 50 HTTP connections. All four were raised later.
+
+`profiles/server.nix` makes the same trade in the other direction for the VPS
+(`max-jobs = 1`, `cores = 2`) because that box has less RAM still.
+
+If you raise these, watch `sysctl vm.swapusage` during a large build. Swap
+growth means `max-jobs` is too high; idle P-cores with free RAM mean it is too
+low. A Mac with different RAM should override these in its host module rather
+than change them here.
 
 ### direnv holds the store open
 

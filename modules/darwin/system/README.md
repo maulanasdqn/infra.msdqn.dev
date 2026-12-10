@@ -25,10 +25,13 @@ completions linked into `/run/current-system/sw/share/zsh`, which
 
 ## Single-owner tweaks
 
-A block of settings gated by `enableAggressiveTweaks` (MacBook only). These
+A block of settings gated by `enableAggressiveTweaks` (on for every Mac). These
 change **firmware (NVRAM) boot-args, global power management, and the HID
-keymap** — machine-wide effects that would hit every account, which is why they
-never apply to the shared Mac mini.
+keymap** — machine-wide effects that would hit every account, which is why the
+gate exists for a Mac shared with a second account.
+
+`power.sleep.display = 10` is the shared value. The Mac mini overrides it to
+`"never"` with `mkForce`; see `../../../hosts/darwin/macmini-mrscraper/README.md`.
 
 See `../README.md` for the full list of what the flag controls.
 

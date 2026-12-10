@@ -20,6 +20,19 @@
     ++ lib.optionals (config.networking.hostName != "macbook-mrscraper") [
       "swiftlint"
     ]
+    ++ [
+      "postgresql@17"
+      "php@8.3"
+      "gstreamer"
+      "minio-mc"
+      "apktool"
+      "jadx"
+      "llama.cpp"
+      "maven"
+      "poppler"
+      "python@3.12"
+      "shaderc"
+    ]
     ++ lib.optionals enableLaravel [
       "mysql"
       "postgresql@16"
@@ -42,10 +55,10 @@
         "proton-pass"
         "proton-drive"
         "herdr-app"
-      ]
-      # No Discord on the mac mini.
-      ++ lib.optionals (config.networking.hostName != "macmini-mrscraper") [
         "discord"
+        "gcloud-cli"
+        "kitty"
+        "mitmproxy"
       ];
   };
 }

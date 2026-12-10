@@ -514,8 +514,8 @@ keyboard remap, global power management, performance LaunchDaemons, system-wide
 PostgreSQL, and Homebrew `cleanup = "zap"`.
 
 ```
-true  -> MacBook (sole owner)
-false -> shared Mac mini (safe defaults)
+true  -> every Mac (each has a single account)
+false -> a Mac shared with a second account (safe defaults)
 ```
 
 ### specialArgs must reach home-manager
@@ -541,8 +541,8 @@ unstable:
 
 ### Hosts
 
-Darwin: shared Mac mini (trimmed, safe for the second account), personal MacBook
-and "beast" (both full single-owner). NixOS: `vivobook` laptop, `pc` desktop.
+Darwin: Mac mini, MacBook and "beast", all on the same full single-owner
+config. NixOS: `vivobook` laptop, `pc` desktop.
 VPS: Hostinger and DigitalOcean — `disko` and `sops-nix` come from clan-core
 (DigitalOcean takes only `disko`).
 

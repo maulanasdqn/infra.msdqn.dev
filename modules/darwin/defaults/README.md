@@ -78,6 +78,12 @@ sets `pmset` for maximum performance — never sleeps on AC, no disk sleep, no
 wake-on-LAN on battery, and schedules a weekly storage cleanup every Monday at
 03:00.
 
+The AC `displaysleep` is not hard-coded: it is read from
+`config.power.sleep.display` (`"never"` becomes `0`). Both write the same
+`pmset` value, and this daemon runs at every boot, so a fixed number here would
+undo a host that overrides `power.sleep.display` — the Mac mini, whose display
+never sleeps.
+
 The cleanup runs `nix-collect-garbage -d` from
 `/nix/var/nix/profiles/default/bin`. Determinate Nix installs it there;
 `/run/current-system/sw/bin` does not contain it. `-d` deletes every old

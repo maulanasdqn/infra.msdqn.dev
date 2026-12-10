@@ -2,6 +2,13 @@
 {
   nix.enable = false;
   determinateNix.customSettings = {
+    max-jobs = "auto";
+    cores = 4;
+    max-substitution-jobs = 64;
+    http-connections = 128;
+    keep-going = true;
+    warn-dirty = false;
+    download-attempts = 3;
     eval-cores = 0;
     download-buffer-size = 134217728;
     auto-optimise-store = true;

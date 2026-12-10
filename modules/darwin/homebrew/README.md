@@ -4,13 +4,13 @@ nix-darwin's Homebrew integration, for packages that cannot come from nixpkgs.
 
 ## `cleanup` is gated
 
-`"zap"` removes unmanaged Homebrew packages **and their data**. That is fine on
-the single-owner MacBook and destructive on the shared Mac mini, where it would
-wipe the other account's formulae.
+`"zap"` removes unmanaged Homebrew packages **and their data**. The switch
+follows `enableAggressiveTweaks` — see `../README.md` — which is true on every
+Mac, so all three run `"zap"`.
 
-The shared machine uses `"none"`, which never touches packages this config does
-not declare. The switch follows `enableAggressiveTweaks` — see
-`../README.md`.
+`"none"` never touches packages this config does not declare. It exists for a
+Mac shared with a second account, where zap would wipe that account's
+formulae. The Mac mini ran `"none"` until 2026-12-10.
 
 ## Why anything is here at all
 
@@ -19,6 +19,32 @@ Swift 6, but nixpkgs' Swift toolchain is still 5.10.1 (even on master), so
 nixpkgs can only build xcodegen 2.44.1. Homebrew ships the current release.
 
 Revisit if nixpkgs' Swift catches up.
+
+The rest of the shared list started as one Mac's hand installs. The MacBook's
+were declared in its host module before its first zap switch, the Mac mini's
+before its first. Both lists became shared on 2026-12-10, so every Mac installs
+all of them.
+
+| Package | Why Homebrew |
+|---|---|
+| `postgresql@17` | Its data directory is `/opt/homebrew/var/postgresql@17`, and it runs with `brew services`. |
+| `php@8.3` | Its `php.ini` and pecl extensions are under `/opt/homebrew/etc/php/8.3`. |
+| `gstreamer` | Homebrew's formula bundles the base/good/bad/ugly plugin sets. nixpkgs' `gst_all_1.gstreamer` is the core only. |
+| `minio-mc` | The `mc` binary, config in `~/.mc`. nixpkgs removed `minio-client` (abandoned upstream, unfixed security issues). |
+| `apktool`, `jadx`, `llama.cpp`, `maven`, `poppler`, `shaderc` | Already Homebrew installs on the Mac mini. Declaring them here keeps those installs through its first zap switch instead of reinstalling from nixpkgs. |
+| `python@3.12` | Same, and packages pip-installed into it live under `/opt/homebrew/lib/python3.12`. |
+| `gcloud-cli` cask | `gcloud components install` writes into the SDK directory, which a read-only `/nix/store` copy refuses. |
+| `kitty` cask | GUI app. Its config in `~/.config/kitty` is not managed here. |
+| `mitmproxy` cask | Its zap stanza trashes `~/.mitmproxy`, which holds the generated CA that test devices trust. Left undeclared, a zap switch would delete it. |
+| `discord` cask | Used to be gated off the Mac mini; now on every Mac. |
+
+The `font-jetbrains-mono-nerd-font` cask is left out on purpose:
+`../fonts` already installs `nerd-fonts.jetbrains-mono` from nixpkgs, so zap
+removes the duplicate.
+
+The `android-ndk` cask (NDK r30, 3.1 GB on the Mac mini) is left out too.
+`../android.nix` already ships NDK 27.2 from nixpkgs on every Mac and points
+`ANDROID_NDK_ROOT` at it. The Mac mini's first zap switch removes the cask.
 
 ## `homebrew.taps` must mirror `nix-homebrew.taps`
 
@@ -67,9 +93,9 @@ activation. Keep the two in sync; drift is a package waiting to be deleted.
 
 Tailscale used to be a `brews` entry running as a root `brew services` daemon.
 It now comes from nixpkgs through nix-darwin's `services.tailscale`; see
-`../services/README.md`. On `"none"` Macs (the Mac mini) the formula stays
-until it is removed by hand, and its CLI in `/opt/homebrew/bin` shadows the
-nixpkgs one on `PATH` until then.
+`../services/README.md`. On a `"none"` Mac the formula stays until it is
+removed by hand, and its CLI in `/opt/homebrew/bin` shadows the nixpkgs one on
+`PATH` until then. The Mac mini's was removed before it moved to `"zap"`.
 
 `brew uninstall tailscale` fails with `Could not remove tailscale keg!`: the
 keg's `bin/` and `tailscaled` became root-owned while the formula ran as a root
@@ -82,9 +108,9 @@ is already running by then, from `/nix/store`, so nothing uses the keg.
 ## Left out on `macbook-mrscraper`
 
 Two shared entries cannot be installed from scratch, so the MacBook skips them
-with the same `config.networking.hostName` gate that keeps Discord off the Mac
-mini. They are spliced in at their original position so the other Macs'
-Brewfiles, and their system derivations, stay byte-identical.
+with a `config.networking.hostName` gate. They are spliced in at their original
+position in the list. These are the only per-host differences in the shared
+Homebrew list.
 
 - **`swiftlint`** has a build requirement on the full Xcode app. The MacBook
   has only the Command Line Tools, so `brew bundle` fails with "An unsatisfied

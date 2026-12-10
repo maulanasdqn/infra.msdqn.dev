@@ -21,8 +21,10 @@ single-owner behaviour:
 - system-wide PostgreSQL
 - Homebrew `cleanup = "zap"`
 
-`true` on the MacBook (sole owner). `false` on the shared Mac mini, where these
-would affect another account.
+`true` on every Mac: each has a single account, so nothing here can reach
+another user. Set it to `false` for a Mac shared with a second account, where
+these would affect that account too (the Mac mini ran that way until
+2026-12-10).
 
 Modules like `defaults/performance.nix` and `services/postgres.nix` are imported
 **unconditionally**, with the gate applied *inside* the module — a module
