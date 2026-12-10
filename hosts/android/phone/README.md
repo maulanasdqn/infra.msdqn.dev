@@ -8,6 +8,16 @@ why proot needs them).
 It imports the bootstrap base from `../default.nix` and adds zsh, starship,
 nixvim and `../../../modules/home/packages/cli.nix` through home-manager.
 
+## nvim-notify
+
+`nvim-notify` from the 25.11 nixpkgs is not in the binary cache for
+`aarch64-linux`, so the phone builds it, and its Neovim require check fails
+there: it loads `notify.integrations.fzf`, which pulls in fzf-lua, and fzf-lua
+opens a socket that the check cannot get (nixpkgs skips the same module on
+macOS for the same reason, nixpkgs#431458). The override here skips that one
+optional module. It only affects the fzf integration, which this config does
+not use.
+
 ## SSH (`sshd.nix`)
 
 nix-on-droid has no service manager, so sshd is not started on its own.

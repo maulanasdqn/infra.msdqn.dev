@@ -35,6 +35,10 @@
         ../../../modules/home/packages/cli.nix
       ];
       home.stateVersion = "24.05";
+
+      programs.nixvim.plugins.notify.package = pkgs.vimPlugins.nvim-notify.overrideAttrs {
+        nvimSkipModules = [ "notify.integrations.fzf" ];
+      };
     };
   };
 }
