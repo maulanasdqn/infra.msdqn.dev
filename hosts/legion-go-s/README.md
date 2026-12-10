@@ -12,7 +12,7 @@ The directory serves two configurations from one user environment:
 | `home.nix` | both | The `deck` user: zsh, starship, nixvim, git, CLI tools |
 | `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS + Jovian, replacing SteamOS |
-| `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs, from nixpkgs |
+| `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
@@ -169,22 +169,26 @@ an administrator, so the public key is in
 
 ### Same apps as the Macs (`apps.nix`)
 
-Since 2026-12-10 the device installs what the Macs install, from nixpkgs:
+Since 2026-12-10 the device installs what the Macs install, from nixpkgs.
+The app list itself is `modules/nixos/mac-apps.nix`, shared with the Vivobook;
+`apps.nix` adds what that module leaves to the host:
 
-- `modules/home/packages/dev.nix`, the Macs' dev tool list (`awscli2`,
-  `kubectl`, `go`, `rustup`, `volta`, `google-cloud-sdk`, …) with the same
-  session variables and `PATH` entries.
+- `modules/nixos/mac-apps.nix`: the Macs' dev tool list
+  (`modules/home/packages/dev.nix`: `awscli2`, `kubectl`, `go`, `rustup`,
+  `volta`, `google-cloud-sdk`, …, with the same session variables and `PATH`
+  entries), `glab` and `clan-cli`, and the Homebrew equivalents below.
 - `modules/darwin/android.nix`: Android SDK (platforms 34 and 35, NDK 27.2),
   JDK 17, Gradle, Kotlin and scrcpy, with `ANDROID_HOME` and `JAVA_HOME`.
-- The three Nerd Fonts from `modules/darwin/fonts`.
-- `glab` and `clan-cli`, which the Macs have system-wide.
-- The nixpkgs equivalent of each Homebrew formula and cask:
+- The three Nerd Fonts from `modules/darwin/fonts`, nix-ld and Docker, which
+  the workstations get from `profiles/workstation.nix` instead.
+
+The nixpkgs equivalent of each Homebrew formula and cask:
 
 | Mac (Homebrew) | Here (nixpkgs) |
 |---|---|
 | `chromium`, `slack`, `postman`, `discord`, `kitty`, `mitmproxy`, `proton-pass` | same name |
 | `obs` | `obs-studio` |
-| `protonvpn` | `protonvpn-gui` |
+| `protonvpn` | `proton-vpn` |
 | `pritunl` | `pritunl-client`, plus its root daemon `pritunl-client.service`, which the GUI talks to |
 | `microsoft-teams` | `teams-for-linux`, unofficial: Microsoft has no Linux desktop app |
 | `figma` | `figma-linux`, unofficial: Figma has no Linux desktop app |

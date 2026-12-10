@@ -18,8 +18,8 @@ the desktop applications.
 ## `dev.nix`
 
 A plain home-manager module, so it can be imported from any home config:
-`darwin.nix` imports it for every Mac, and `hosts/legion-go-s/apps.nix` for the
-`deck` user on the Legion Go S. It was the body of `darwin.nix` until
+`darwin.nix` imports it for every Mac, and `../../nixos/mac-apps.nix` for the
+Linux hosts that get the Mac app set (the Legion Go S and the Vivobook). It was the body of `darwin.nix` until
 2026-12-10; the move changed only the order of the Macs' package list. Their
 sorted package paths, session variables and `PATH` entries evaluated identical
 before and after, and the MacBook's rebuilt system had an empty
@@ -29,7 +29,9 @@ before and after, and the MacBook's rebuilt system had an empty
 `stdenv.hostPlatform.isDarwin`. `enableRust`, `enableVolta` and `enableGolang`
 are module arguments with a `false` default. The Macs get them from
 `mkDarwinSpecialArgs` and the Legion Go S from `legionGoSSpecialArgs`, both
-fed by `config.local.nix`.
+fed by `config.local.nix`. The workstations get `enableRust = false`, because
+`cli.nix` already gives them nixpkgs' Rust toolchain; see
+`../../nixos/README.md`.
 
 ## Work tools in `dev.nix`
 

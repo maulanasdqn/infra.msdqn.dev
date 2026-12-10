@@ -1,6 +1,15 @@
 # vivobook — Asus Vivobook laptop
 
-NixOS workstation.
+NixOS workstation. Asus Vivobook 14 `M1405YA`: Ryzen 7 7730U, 40 GB RAM,
+512 GB NVMe (`V-GEN06SM21AR512MTNVME`), Intel AX210 Wi-Fi. On the tailnet it
+was `skylalaptop` while it ran Windows.
+
+| File | What |
+|---|---|
+| `default.nix` | Host config: GNOME, embedded dev tooling, the Mac app set |
+| `hardware.nix` | Kernel modules and parameters |
+| `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
+| `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
 
 ## FnLock default
 
@@ -55,19 +64,61 @@ Governor tuning is deliberately left alone — see
 `../../../modules/nixos/README.md`. This machine uses `amd-pstate-epp` in active
 mode with `balance_performance`, which is already correct for Zen3 laptops.
 
-## Dual-boot Gentoo
+## Same apps as the Macs
 
-`nvme0n1p4` is Gentoo (OpenRC), created by shrinking `p3` (NixOS) from 460 GiB
-to 210 GiB with a one-shot initrd hook that has since been removed. `p1` (ESP)
-and `p2` (swap) are shared between both systems.
+`../../../modules/nixos/mac-apps.nix` gives this machine the Macs' app set,
+like the Legion Go S. The workstation profile already brings fonts, nix-ld,
+Docker and the Android SDK (with the emulator), so the module adds only the
+dev tools and the Homebrew equivalents. Rust stays nixpkgs' toolchain from
+`cli.nix` rather than `rustup`; see `../../../modules/nixos/README.md`.
 
-`boot.loader.systemd-boot.extraEntries."gentoo.conf"` adds Gentoo to the
-systemd-boot menu declaratively, so it survives every `nixos-rebuild`. Gentoo
-boots by EFISTUB: its kernel is a self-contained image at
-`/EFI/Gentoo/vmlinuz.efi` on the shared ESP with everything built in (no
-initramfs), so the entry has a `linux` line and no `initrd`. `root=UUID=` is
-p4's filesystem UUID — re-read with `blkid -s UUID -o value /dev/nvme0n1p4` if
-the partition is ever recreated.
+## History: Windows, then a fresh install
 
-Gentoo also has its own standalone UEFI boot entry (via `efibootmgr`) as a
-fallback, independent of systemd-boot.
+The machine ran this config, with a Gentoo dual-boot on `nvme0n1p4`, until
+Windows 11 Home was installed over the whole disk on 2026-10-23. The config
+was reworked on 2026-12-10 for a fresh install from `install.sh`: the Gentoo
+boot entry, the old filesystem UUIDs and the swapfile `resume_offset` are
+gone, and `system.stateVersion` is `27.05`, the release it is reinstalled on.
+
+Before the wipe, everything that existed only on the laptop was copied to
+beast at `~/Backups/skylalaptop-2026-12-10` and checked by file count and
+byte total: the Windows user folders (Documents, Pictures, OneDrive, Desktop),
+`.ssh`, `.claude`, the 45 GB of models in `Development/skyla-deps`, a bundle of
+`skyla-kernel` (its local `backup/pre-conventional` branch was never pushed),
+and a bundle of the `cosmium-port` branch plus the staged diff from
+`cosmium/src`, the Chromium checkout. The BitLocker recovery key is in the
+same folder. Every other repo was clean and pushed.
+
+## Disk layout
+
+`disk-config.nix` (disko via clan) **wipes the whole NVMe**, addressed by its
+by-id path: a 1 GiB ESP on `/boot`, a 42 GiB swap partition, ext4 on the rest.
+The partitions carry explicit `priority` values so the `100%` root comes last.
+
+The swap partition has `resumeDevice = true`, so disko sets
+`boot.resumeDevice` and the `resume=` kernel parameter. With 40 GB of RAM,
+42 GiB leaves room for a full hibernation image. The old install hibernated to
+a swapfile, which needed a `resume_offset` read back from the filesystem after
+it was created; a partition does not.
+
+The disk's serial number is a placeholder (`AA000000000000000372`), so its
+by-id name looks generic. It is still the only NVMe in the machine.
+`install.sh` refuses to run if that path is missing.
+
+## Installing
+
+Secure Boot must be off (F2 at power-on, Security tab): the NixOS installer is
+not signed. The Ventoy stick with the NixOS minimal ISO boots from the Esc
+boot menu.
+
+In the installer: `sudo nmtui` for Wi-Fi, then either
+
+```sh
+git clone https://github.com/maulanasdqn/infra.msdqn.dev
+sudo infra.msdqn.dev/hosts/workstation/vivobook/install.sh
+```
+
+or `sudo passwd` and drive it over SSH from another machine as described in
+`../../legion-go-s/README.md` ("Remote install from another machine"), with
+this host's script path. After the first boot:
+`sudo tailscale up --ssh --hostname=vivobook --operator=ms`.

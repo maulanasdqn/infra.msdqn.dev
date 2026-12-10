@@ -9,18 +9,14 @@
 {
   imports = [
     ./hardware.nix
+    ./disk-config.nix
     ../../../profiles/workstation.nix
+    ../../../modules/nixos/mac-apps.nix
   ];
 
   networking.hostName = "vivobook";
 
-  boot.loader.systemd-boot.extraEntries = {
-    "gentoo.conf" = ''
-      title Gentoo
-      linux /EFI/Gentoo/vmlinuz.efi
-      options root=UUID=8bc69613-f59f-4763-bcfd-a99ec40b135b rw amd_pstate=active
-    '';
-  };
+  system.stateVersion = lib.mkForce "27.05";
 
   services.desktopManager.gnome.enable = true;
   services.displayManager.gdm.enable = true;
