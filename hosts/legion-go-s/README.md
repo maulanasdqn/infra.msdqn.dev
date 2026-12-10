@@ -74,6 +74,29 @@ README.
 - Tailscale with `--ssh` and OpenSSH (keys only) are set up like the
   workstations, so clan reaches the device as `deck@legion-go-s`.
 
+### Building on the device: disk space
+
+A nixpkgs bump changes the `neptune` kernel derivation, and it is not cached,
+so the device compiles it again: about 1.5 hours, and a build directory that
+grows to roughly 27 GB (the kernel config builds debug info into every
+object). The NVMe holds the Steam library, so a switch after a nixpkgs bump
+can run out of space mid-build; on 2026-12-10 the first attempt failed with
+"No space left on device" while linking modules, and the second had to be
+stopped at 2 GB free.
+
+The SD card is ext4 with room to spare, so put Nix's build directory there for
+the duration of the build:
+
+```sh
+sudo mkdir -p "/run/media/deck/SD Card 512GB/.nix-builds"
+sudo mount --bind "/run/media/deck/SD Card 512GB/.nix-builds" /nix/var/nix/builds
+sudo nixos-rebuild switch --flake ~/infra.msdqn.dev#legion-go-s
+sudo umount /nix/var/nix/builds
+```
+
+The bind mount lasts until reboot. Finished outputs are still written to
+`/nix/store` on the NVMe, which needs a few GB, not 27.
+
 ### Maximum power
 
 `legion-go-s-max-power.service` runs at boot and again after every resume
