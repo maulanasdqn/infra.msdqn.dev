@@ -33,7 +33,6 @@ all of them.
 | `minio-mc` | The `mc` binary, config in `~/.mc`. nixpkgs removed `minio-client` (abandoned upstream, unfixed security issues). |
 | `apktool`, `jadx`, `llama.cpp`, `maven`, `poppler`, `shaderc` | Already Homebrew installs on the Mac mini. Declaring them here keeps those installs through its first zap switch instead of reinstalling from nixpkgs. |
 | `python@3.12` | Same, and packages pip-installed into it live under `/opt/homebrew/lib/python3.12`. |
-| `gcloud-cli` cask | `gcloud components install` writes into the SDK directory, which a read-only `/nix/store` copy refuses. |
 | `kitty` cask | GUI app. Its config in `~/.config/kitty` is not managed here. |
 | `mitmproxy` cask | Its zap stanza trashes `~/.mitmproxy`, which holds the generated CA that test devices trust. Left undeclared, a zap switch would delete it. |
 | `discord` cask | Used to be gated off the Mac mini; now on every Mac. |
@@ -41,6 +40,11 @@ all of them.
 The `font-jetbrains-mono-nerd-font` cask is left out on purpose:
 `../fonts` already installs `nerd-fonts.jetbrains-mono` from nixpkgs, so zap
 removes the duplicate.
+
+The `gcloud-cli` cask was here briefly on 2026-12-10 and now comes from
+nixpkgs as `google-cloud-sdk` (see `../../home/packages/README.md`). Its zap
+stanza trashes only `/opt/homebrew/share/google-cloud-sdk`, not
+`~/.config/gcloud`, so removing it keeps every login.
 
 The `android-ndk` cask (NDK r30, 3.1 GB on the Mac mini) is left out too.
 `../android.nix` already ships NDK 27.2 from nixpkgs on every Mac and points

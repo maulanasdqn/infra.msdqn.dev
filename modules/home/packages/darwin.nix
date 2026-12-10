@@ -48,6 +48,7 @@
         go
         nixfmt
         opencode
+        google-cloud-sdk
       ]
       ++ lib.optionals enableRust [ rustup ]
       ++ lib.optionals enableVolta [ volta ]
@@ -78,7 +79,6 @@
       [
         "$HOME/.bun/bin"
         "$HOME/.npm-global/bin"
-        "$HOME/.opencode/bin"
       ]
       ++ lib.optionals enableRust [ "$HOME/.cargo/bin" ]
       ++ lib.optionals enableVolta [ "$HOME/.volta/bin" ]

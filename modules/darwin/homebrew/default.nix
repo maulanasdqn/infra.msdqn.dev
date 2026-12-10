@@ -56,7 +56,6 @@
         "proton-drive"
         "herdr-app"
         "discord"
-        "gcloud-cli"
         "kitty"
         "mitmproxy"
       ];

@@ -36,6 +36,7 @@ See that README for why.
 
 ## Apps installed outside Homebrew
 
-Chrome, VS Code, Edge, Stynx and the JumpCloud apps in `/Applications` were not
-installed by Homebrew, so `cleanup = "zap"` never sees them. They stay until
-removed by hand.
+Claude, Stynx and the JumpCloud apps in `/Applications` were not installed by
+Homebrew, so `cleanup = "zap"` never sees them. They stay until removed by
+hand. Chrome and Edge are gone; VS Code was removed with its data on
+2026-12-10 (see `../README.md`).

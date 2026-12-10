@@ -25,6 +25,16 @@ shared on 2026-12-10. The Mac mini had Homebrew copies of `go`, `k6`,
 `zig` is not listed: nixpkgs wraps `cargo-zigbuild` with its own `zig` on
 `PATH`.
 
+`google-cloud-sdk` replaces the Homebrew `gcloud-cli` cask. It ships `gcloud`,
+`gsutil`, `bq`, `docker-credential-gcloud` and `git-credential-gcloud.sh`, and
+the cached build is substituted, not compiled. The store copy is read-only, so
+`gcloud components install` fails. Add a component with
+`(google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.<name> ])`
+instead. None of the Macs had components beyond the defaults when it moved.
+The cask linked the git helper as `git-credential-gcloud` (git helper name
+`gcloud`); this one is `git-credential-gcloud.sh` (helper name `gcloud.sh`).
+No Mac's git config named either when it moved.
+
 Three look covered elsewhere but are not:
 
 - `go` is listed unconditionally, and `enableGolang` (set `false` for every
@@ -32,8 +42,11 @@ Three look covered elsewhere but are not:
   `GOPATH`/`GOBIN` session variables. Go's default `GOPATH` is `~/go` anyway.
 - `nixfmt` is in the nixvim formatter config, which uses its own store path,
   so it is not on `PATH`.
-- `opencode` is only expected at `~/.opencode/bin` (its curl installer), which
-  is still on `home.sessionPath` but not used on these Macs.
+- `opencode` used to be expected at `~/.opencode/bin` (its curl installer).
+  That directory was dropped from `home.sessionPath` on 2026-12-10, because a
+  stale curl install there (v1.18.30 on the Mac mini) shadowed this one.
+  `~/.opencode` held only that binary and plugin dependencies for opencode 1.x;
+  current versions keep config and plugins in `~/.config/opencode`.
 
 ## Browsers
 

@@ -15,6 +15,21 @@ machine-wide behaviour — firmware NVRAM boot-args, HID remap, global power
 management, system-wide PostgreSQL and Homebrew `cleanup = "zap"`. See
 `../../modules/darwin/README.md`.
 
+## Apps outside Homebrew
+
+Some apps are installed by hand and are invisible to `cleanup = "zap"`:
+Claude, Stynx and the JumpCloud MDM apps on the MacBook and Mac mini, AnyDesk
+on the Mac mini, and Android Studio, RustRover and Obsidian on beast. Declare
+one as a cask to bring it under the config.
+
+VS Code was removed from every Mac on 2026-12-10, app and data
+(`~/.vscode`, `~/Library/Application Support/Code`, caches and preferences).
+Nothing here installs it; the editor is Neovim (`EDITOR=nvim`).
+`vscode-langservers-extracted` in `modules/home/neovim` is the HTML/CSS/JSON
+language server package, not VS Code.
+
+## Host modules
+
 Keep shared policy in `modules/`. A host module holds only what is true of that
 one machine and cannot be shared:
 
