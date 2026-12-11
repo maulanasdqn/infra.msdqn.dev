@@ -15,6 +15,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │   ├── workstation/                # NixOS workstation configs
 │   │   ├── vivobook/               # Asus Vivobook laptop
 │   │   ├── legion-go-s/            # Lenovo Legion Go S (NixOS + Jovian / SteamOS home-manager)
+│   │   │   └── jovian/             # Jovian-NixOS, copied in and owned (Steam Game Mode, neptune kernel)
 │   │   └── pc/                     # Desktop PC
 │   └── vps/                        # VPS configurations (nixos-anywhere)
 │       ├── hostinger/              # Hostinger VPS (static IP, BIOS)
@@ -30,8 +31,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │       │       ├── roundcube.nix
 │       │       └── minio.nix
 │       └── digitalocean/           # DigitalOcean Droplet (DHCP, hybrid boot)
-├── vendor/
-│   └── jovian/                     # Jovian-NixOS, vendored and owned (Steam Game Mode, neptune kernel)
 ├── profiles/
 │   ├── base.nix                    # Base profile for all systems
 │   ├── server.nix                  # Server profile (hardened SSH, fail2ban, podman)

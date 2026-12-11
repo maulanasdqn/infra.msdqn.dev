@@ -24,7 +24,7 @@ list. `steamos.nix` is kept only for reinstalling SteamOS with Nix on top.
 
 ## NixOS + Jovian
 
-Jovian is vendored in `vendor/jovian/`, not used as a flake input. See its
+Jovian is copied into `jovian/` here, not used as a flake input. See its
 README.
 
 - `jovian.steam.enable` + `autoStart` boots straight into Game Mode as `deck`.
