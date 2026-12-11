@@ -2,7 +2,7 @@
 set -euo pipefail
 
 disk=/dev/disk/by-id/nvme-V-GEN06SM21AR512MTNVME_512GB_AA000000000000000372
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+repo=$(cd "$(dirname "$0")/../../.." && pwd)
 host=vivobook
 
 export NIX_CONFIG="experimental-features = nix-command flakes"
