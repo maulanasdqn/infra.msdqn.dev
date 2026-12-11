@@ -7,29 +7,14 @@ final: prev: {
       ];
     };
     linuxPackages = final.linuxPackagesFor self.linux;
-    linux-firmware-holo = self.callPackage ./pkgs/linux-firmware-holo { };
 
-    mesa-radeonsi = self.callPackage ./pkgs/mesa-radeonsi { };
-    mesa-radv = self.callPackage ./pkgs/mesa-radv { };
-
-    jupiter-fan-control = self.callPackage ./pkgs/jupiter-fan-control { };
     galileo-mura = self.callPackage ./pkgs/galileo-mura { };
     jupiter-hw-support = self.callPackage ./pkgs/jupiter-hw-support { };
     steamdeck-firmware = self.callPackage ./pkgs/jupiter-hw-support/firmware.nix { };
-    steamdeck-bios-fwupd = self.callPackage ./pkgs/jupiter-hw-support/bios-fwupd.nix { };
     jupiter-dock-updater-bin = self.callPackage ./pkgs/jupiter-dock-updater-bin { };
 
     cecd = self.callPackage ./pkgs/cecd { };
     inputattach-cec-units = self.callPackage ./pkgs/inputattach-cec-units { };
-
-    steamdeck-dsp = self.callPackage ./pkgs/steamdeck-dsp { };
-    noisetorch-ladspa = self.callPackage ./pkgs/noisetorch-ladspa { };
-    pipewire = self.callPackage ./pkgs/pipewire {
-      pipewire' = prev.pipewire;
-    };
-    wireplumber = self.callPackage ./pkgs/wireplumber {
-      wireplumber' = prev.wireplumber;
-    };
 
     gamescope = import ./pkgs/gamescope {
       gamescope' = prev.gamescope;
@@ -76,10 +61,6 @@ final: prev: {
     steam-run = self.steam.run;
 
     dmemcg-booster = self.callPackage ./pkgs/dmemcg-booster { };
-    kcgroups = self.callPackage ./pkgs/kcgroups { };
-    plasma-foreground-booster = self.callPackage ./pkgs/plasma-foreground-booster { };
-
-    sdgyrodsu = self.callPackage ./pkgs/sdgyrodsu { };
 
     decky-loader = self.callPackage ./pkgs/decky-loader/stable.nix { };
     decky-loader-prerelease =
@@ -89,7 +70,6 @@ final: prev: {
       in
       if final.lib.versionOlder prerelease.version stable.version then stable else prerelease;
 
-    jovian-hardware-survey = self.callPackage ./pkgs/jovian-hardware-survey { };
     jovian-updater-logo-helper = self.callPackage ./pkgs/jovian-updater-logo-helper { };
   });
 }

@@ -15,7 +15,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │   ├── workstation/                # NixOS workstation configs
 │   │   ├── vivobook/               # Asus Vivobook laptop
 │   │   ├── legion-go-s/            # Lenovo Legion Go S (NixOS + Jovian / SteamOS home-manager)
-│   │   │   └── jovian/             # Jovian-NixOS, copied in and owned (Steam Game Mode, neptune kernel)
+│   │   │   └── jovian/             # the Jovian-NixOS parts it uses (Steam Game Mode, neptune kernel)
 │   │   └── pc/                     # Desktop PC
 │   └── vps/                        # VPS configurations (nixos-anywhere)
 │       ├── hostinger/              # Hostinger VPS (static IP, BIOS)
@@ -130,7 +130,7 @@ differs is only what one platform or device cannot share; see
 
 ### Handheld (Lenovo Legion Go S)
 
-NixOS with a vendored [Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS)
+NixOS with the parts of [Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS) it uses, kept in its host directory,
 that replaces SteamOS on the Legion Go S. Installed, in daily use and tested on
 the hardware: it works the same as SteamOS.
 

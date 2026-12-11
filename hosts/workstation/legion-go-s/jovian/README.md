@@ -1,17 +1,19 @@
 # hosts/workstation/legion-go-s/jovian
 
-A vendored, fully owned copy of
-[Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS) — the
-SteamOS pieces for NixOS: the Steam "Game Mode" session (gamescope + Steam),
-Valve's `neptune` kernel, SteamOS defaults, Decky Loader, and Steam Deck device
-support. It is **not** a flake input: `flake.nix` imports `./modules` directly,
-so every line is ours to change.
+The parts of
+[Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS) that the
+Legion Go S uses, owned by this repo: the Steam "Game Mode" session
+(gamescope + Steam), Valve's `neptune` kernel, SteamOS defaults and Decky
+Loader. It is **not** a flake input: `flake.nix` imports `./modules`
+directly, so every line is ours to change. Until 2026-12-11 it was a full copy
+of upstream in `vendor/jovian`, Steam Deck support included; see "Pruned to
+the Legion Go S" below.
 
 | | |
 |---|---|
 | Upstream commit | `20fc34cc1c52074b5b04d5755317c8b4dd6703bb` (2026-10-22) |
 | Licence | MIT — `COPYING` must stay alongside the code |
-| Used by | `hosts/workstation/legion-go-s` |
+| Used by | `hosts/workstation/legion-go-s` (only) |
 
 ## Why this commit
 
@@ -55,16 +57,50 @@ After every step:
 The comments were not discarded: each directory's `README.md` holds the notes
 moved out of its `.nix` files, keyed to the code they annotated.
 
+## Pruned to the Legion Go S (2026-12-11)
+
+The copy moved from `vendor/jovian` into this host directory, then everything
+the Legion Go S does not use was deleted:
+
+- `modules/devices/` (all of `jovian.devices.steamdeck.*`: controller and
+  perf-control udev rules, fan control, BIOS and dock firmware updates,
+  gyro DSU, sound, Deck kernel patches and cmdline, X11 rotation). Every one
+  of its options was `false` on this host.
+- `modules/jovian/workarounds.nix` (`jovian.workarounds.ignoreMissingKernelModules`,
+  `false` here).
+- The packages nothing here builds: `linux-firmware-holo`, `mesa-radeonsi`,
+  `mesa-radv`, `jupiter-fan-control`, `steamdeck-bios-fwupd`,
+  `steamdeck-dsp`, `noisetorch-ladspa`, Jovian's `pipewire` and
+  `wireplumber`, `kcgroups`, `plasma-foreground-booster`, `sdgyrodsu` and
+  `jovian-hardware-survey`.
+
+`mangohud` stays although no store path of it is in the closure:
+`pkgs/gamescope-session` takes it from this scope and builds
+`mangohud.override { … }`. `galileo-mura`, `jupiter-dock-updater-bin` and
+`steamdeck-firmware` stay because `jupiter-hw-support` and steamos-manager
+pull them in. The kernel's own `linux` is overridden by the host's
+`boot.kernelPatches`, so it is also used through an override.
+
+Proof: the toplevel `drvPath` changed from `bk38q6ai…` to `aygdvfrv…`, and
+`nix-diff` traces the whole difference to one line of
+`services.udev.extraRules`. The deleted `hw-support.nix` added it whenever
+`jovian.hardware.amd.gpu.enableBacklightControl` was on, not only on a Steam
+Deck: `chmod a+w` on the brightness files of `i2c-ANX7580A:00`, the Steam
+Deck OLED's display bridge. The Legion Go S has no such device
+(`/sys/bus/i2c/devices` lists none), so the rule never fired here.
+
 ## Updating from upstream
 
 Upstream changes do not arrive on their own. To pull a newer commit:
 
 1. Add upstream back as a temporary input at the new commit, point
    `legion-go-s` at it, and record the toplevel `drvPath`.
-2. Diff upstream `old..new` and apply it here by hand (comments go to the
-   README, not the `.nix` file). Keep local changes, listed below.
-3. Switch back to `./hosts/workstation/legion-go-s/jovian/modules`; the `drvPath` must match the one
-   from step 1 except for the local changes.
+2. Diff upstream `old..new` and apply by hand only what touches the files kept
+   here (comments go to the README, not the `.nix` file). Keep local changes,
+   listed below.
+3. Switch back to `./hosts/workstation/legion-go-s/jovian/modules`; the
+   `drvPath` must match the one from step 1 except for the local changes and
+   the pruned udev rule above.
 4. Remove the temporary input and bump the commit in this README.
 
 The jump past `c627ed9` needs `nixpkgs` at 27.05pre or newer for the whole repo.
@@ -106,25 +142,9 @@ Keyed by the line of code they annotated; line numbers are upstream's.
 
   > vendor kernel/firmware
 
-- upstream line 13, at `mesa-radeonsi = self.callPackage ./pkgs/mesa-radeonsi { };`:
-
-  > vendor Mesa branch
-
-- upstream line 17, at `jupiter-fan-control = self.callPackage ./pkgs/jupiter-fan-control { };`:
-
-  > Steam Deck hardware support
-
 - upstream line 25, at `cecd = self.callPackage ./pkgs/cecd { };`:
 
   > Steam Machine CEC bits
-
-- upstream line 29, at `steamdeck-dsp = self.callPackage ./pkgs/steamdeck-dsp { };`:
-
-  > Deck/Machine custom DSP config
-
-- upstream line 32, at `pipewire = self.callPackage ./pkgs/pipewire {`:
-
-  > requires vendor patches to work
 
 - upstream line 40, at `gamescope = import ./pkgs/gamescope {`:
 
@@ -157,12 +177,4 @@ Keyed by the line of code they annotated; line numbers are upstream's.
 - upstream line 91, at `dmemcg-booster = self.callPackage ./pkgs/dmemcg-booster { };`:
 
   > desktop VRAM optimizations
-
-- upstream line 96, at `sdgyrodsu = self.callPackage ./pkgs/sdgyrodsu { };`:
-
-  > misc third party stuff
-
-- upstream line 107, at `jovian-hardware-survey = self.callPackage ./pkgs/jovian-hardware-survey { };`:
-
-  > Jovian internal-ish tooling
 

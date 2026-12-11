@@ -24,8 +24,8 @@ list. `steamos.nix` is kept only for reinstalling SteamOS with Nix on top.
 
 ## NixOS + Jovian
 
-Jovian is copied into `jovian/` here, not used as a flake input. See its
-README.
+Jovian is copied into `jovian/` here, not used as a flake input, and cut
+down to what this device uses (no Steam Deck support). See its README.
 
 - `jovian.steam.enable` + `autoStart` boots straight into Game Mode as `deck`.
   "Switch to Desktop" in Steam starts the `plasma` session.
