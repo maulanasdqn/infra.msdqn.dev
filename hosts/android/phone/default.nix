@@ -4,6 +4,8 @@
   nixvim,
   nixpkgs,
   claude-code,
+  enableRust,
+  enableGolang,
   ...
 }:
 
@@ -24,15 +26,18 @@
     useUserPackages = true;
     backupFileExtension = "backup";
     extraSpecialArgs = {
-      inherit nixvim claude-code;
+      inherit
+        nixvim
+        claude-code
+        enableRust
+        enableGolang
+        ;
       enableLaravel = false;
+      enableVolta = false;
     };
     config = {
       imports = [
-        ../../../modules/home/zsh/hm.nix
-        ../../../modules/home/starship/hm.nix
-        ../../../modules/home/neovim/hm.nix
-        ../../../modules/home/packages/cli.nix
+        ../../../modules/home/shared.nix
       ];
       home.stateVersion = "24.05";
 

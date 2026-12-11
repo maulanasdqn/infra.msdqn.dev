@@ -2,12 +2,12 @@
 
 | File | Scope |
 |---|---|
-| `cli.nix` | Shared CLI toolset, no GUI: every computer and the phones |
-| `dev.nix` | Dev and embedded tools, session variables and `PATH`: every computer |
+| `cli.nix` | Shared CLI toolset, no GUI |
+| `dev.nix` | Dev and embedded tools, session variables and `PATH` |
 
 Both are plain home-manager modules. `../shared.nix` imports them for every
-computer: the three Macs, the Legion Go S, the Vivobook and the PC. The
-phones (nix-on-droid) import `cli.nix` directly. GUI apps are not here: on
+computer and phone: the three Macs, the Legion Go S, the Vivobook, the PC and
+the Android phones. GUI apps are not here: on
 the Macs they are Homebrew casks (`../../darwin/homebrew`), on Linux their
 nixpkgs equivalents (`../../nixos/mac-apps.nix`).
 
@@ -24,9 +24,14 @@ variables to `dev.nix` and `../shared.nix`.
 - Rust: `cli.nix` installs nixpkgs' `rustc`, `cargo`, `rustfmt`, `clippy` and
   `rust-analyzer` only when `enableRust` is false. With it on, `dev.nix`
   installs `rustup`, whose `cargo` and `rustc` proxies would collide with
-  them. `config.local.nix` turns it on, so every computer runs rustup; the
-  phones, which get no `enableRust`, keep nixpkgs' toolchain. A machine new
-  to rustup needs `rustup default stable` once.
+  them. `config.local.nix` turns it on, so every computer and phone runs
+  rustup. A machine new to rustup needs `rustup default stable` once. On the
+  phones this works because nixpkgs' rustup patchelfs every binary it
+  downloads to Nix's loader, with no NixOS check.
+- Volta is off on the phones (`enableVolta = false`): the Node.js builds it
+  downloads ask for `/lib/ld-linux-aarch64.so.1`, which Android and
+  Nix-on-Droid do not have, and nothing patches them. `nodejs_22` from
+  `cli.nix` is there instead.
 - `gcc` is Linux-only: on macOS its `cc` and `c++` wrappers would shadow
   Xcode's clang.
 - `dev.nix` adds `xcodes` and `duti` on macOS, and `wl-clipboard`, `xclip`,

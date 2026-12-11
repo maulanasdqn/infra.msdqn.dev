@@ -5,8 +5,22 @@ The shared host module for every phone that runs nix-on-droid under proot:
 with `mkProotPhone`, which pins the 25.11 inputs (see `../honor/README.md` for
 why proot needs them).
 
-It imports the bootstrap base from `../default.nix` and adds zsh, starship,
-nixvim and `../../../modules/home/packages/cli.nix` through home-manager.
+It imports the bootstrap base from `../default.nix` and, through
+home-manager, `../../../modules/home/shared.nix`: the home config of every
+computer (zsh, starship, nixvim with claudecode.nvim, tmux, git with LFS, the
+ssh aliases, Herdr, the Docker and Laravel aliases, `cli.nix` and `dev.nix`).
+Until 2026-12-11 it had only zsh, starship, nixvim and `cli.nix`.
+
+`enableRust` and `enableGolang` come from `config.local.nix` like everywhere
+else, so Rust is rustup here too; `enableVolta` is `false`, see
+`../../../modules/home/packages/README.md`. Herdr is upstream's static
+binary (`pkgs/herdr-bin`), because 25.11 has no `herdr` and the unstable
+build links glibc 2.42, the proot problem described in `../honor/README.md`.
+
+The full `activationPackage` cannot be evaluated off the phone:
+nix-on-droid's activation calls `builtins.storePath` on the proot binary,
+which exists only in the phone's store. The home-manager part can:
+`nix eval --impure .#nixOnDroidConfigurations.<phone>.config.home-manager.config.home.activationPackage.drvPath`.
 
 ## nvim-notify
 

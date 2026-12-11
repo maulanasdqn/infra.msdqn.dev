@@ -15,9 +15,10 @@ single-user home-manager config, without dragging in anything desktop-specific.
 
 ## shared.nix: one home for every computer
 
-`shared.nix` is a plain home-manager module, imported by every computer:
-`darwin.nix` for the three Macs, `nixos.nix` for the NixOS workstations
-(`vivobook`, `pc`) and `hosts/workstation/legion-go-s/home.nix`. It holds the
+`shared.nix` is a plain home-manager module, imported by every computer and
+phone: `darwin.nix` for the three Macs, `nixos.nix` for the NixOS
+workstations (`vivobook`, `pc`), `hosts/workstation/legion-go-s/home.nix`,
+`hosts/android/phone` for the nix-on-droid phones and `hosts/android/poco-f3`. It holds the
 `hm.nix` of each module above, the package lists in `packages/` (`cli.nix` and
 `dev.nix`), Git LFS and the man page switch. So zsh, nvim, tmux, git, ssh,
 Herdr and every CLI and dev tool are the same on all of them. GUI apps are
@@ -34,7 +35,16 @@ Declaring the handler here means the overwrite loses nothing.
 What stays per machine is what one platform or device cannot share: the
 Macs' Colima, sops, wallpaper and launchd services; the workstations' battery
 notifier and the Hyprland modules; the Legion Go S's Game Mode shortcut and
-lsfg-vk. The servers, WSL and the phones do not import `shared.nix`.
+lsfg-vk; the phones' Nix-on-Droid base and sshd. The servers and WSL do not
+import `shared.nix`.
+
+The proot phones evaluate it against nixpkgs, home-manager and nixvim 25.11
+(see `hosts/android/honor/README.md`), so their versions trail the
+computers' and their generated `.zshrc`/`.zshenv` boilerplate differs. The
+settings, aliases and package lists are the same. Two modules adapt to the
+older release: `ssh/hm.nix` writes `matchBlocks` where home-manager has no
+`programs.ssh.settings`, and `herdr/hm.nix` falls back to
+`pkgs/herdr-bin` where nixpkgs has no `herdr`.
 
 Before 2026-12-11 the Macs, the workstations and the Legion Go S each listed
 their own modules and packages, and had drifted apart. The move kept every
@@ -46,7 +56,7 @@ which `rustup` replaced.
 |---|---|
 | `neovim/` | Editor + LSP; heaviest use of the split |
 | `zsh/`, `starship/` | Wrapper + reusable pair |
-| `packages/` | `cli.nix` for computers and phones, `dev.nix` for computers |
+| `packages/` | `cli.nix` and `dev.nix`, every computer and phone |
 | `tmux/`, `ssh/`, `git/`, `herdr/` | Wrapper + reusable pair |
 | `docker/` | Aliases everywhere (`hm.nix`), Colima on macOS (`default.nix`) |
 | `laravel/` | PHP 8.3 with Composer and database clients, every computer |

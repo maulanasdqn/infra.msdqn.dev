@@ -36,9 +36,10 @@ standalone `homeManagerConfiguration` under `nix.homeConfigurations` instead of
 
 ## Bootstrap essentials only
 
-This layer stays minimal. Richer CLI tooling comes from
-`../../modules/home/packages/cli.nix`, which host home configs import — so the
-phone gets the same tools as the desktop without duplicating the list here.
+This layer stays minimal. Everything else comes from
+`../../modules/home/shared.nix`, the home config every computer imports, so
+the phones have the same shell, editor, tmux, git, ssh aliases, Herdr and
+tool lists as the desktops without duplicating them here.
 
 Included at this level: `clear`, `tput` and terminfo (needed by
 zsh/starship/TUIs), plus JetBrainsMono Nerd Font for the terminal app. Same

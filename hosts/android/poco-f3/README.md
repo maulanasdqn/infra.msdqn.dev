@@ -45,8 +45,11 @@ sounds. Built and deployed from the Mac, see `modules/README.md`:
 nix run .#poco-f3-deploy    # build + push + install + reboot
 ```
 
-**User side** — shell, prompt, editor and CLI tooling (zsh + starship + neovim +
-the same `cli.nix` tools as the darwin hosts):
+**User side** — `../../../modules/home/shared.nix`, the home config of every
+computer (shell, prompt, editor, tmux, git, ssh aliases, Herdr and the
+`cli.nix` and `dev.nix` tools). Until 2026-12-11 it imported zsh, starship,
+neovim and `cli.nix` one by one and enabled git directly, because the git
+module could only be imported through a NixOS or nix-darwin wrapper:
 
 ```sh
 nix run .#poco-f3-hm-deploy    # build on Colima, import + activate on the phone
@@ -61,8 +64,12 @@ build) and hand-linking the generation's dotfiles. Re-run it to update the confi
 
 Two config gotchas baked into `default.nix`:
 
-- **`manual.manpages.enable = false` + `news.display = "silent"`** — the
-  home-manager reference manpage derivation fails on this target.
+- **`manual.manpages.enable = false`** (set in `shared.nix`) and
+  **`news.display = "silent"`** — the home-manager reference manpage
+  derivation fails on this target.
+- **`LANG` and `LC_ALL` are `C.UTF-8`.** Android/glibc defaults to the C
+  (ASCII) locale, so starship's glyphs fail `iconv` on every prompt.
+  `C.UTF-8` is built into glibc; no locale archive is needed.
 - **`/dev/shm` is required.** Android has none (it uses ashmem), so Python
   multiprocessing — which `nixos-render-docs` uses for manpages — dies with
   `FileNotFoundError` in `SemLock`. The `nixbind` module mounts a tmpfs at

@@ -1,7 +1,13 @@
 # SSH (home)
 
-Client-side SSH config. `hm.nix` is the module; every computer gets it
-through `../shared.nix`, and `default.nix` wraps it for WSL. The Legion Go S
+Client-side SSH config. `hm.nix` is the module; every computer and phone
+gets it through `../shared.nix`, and `default.nix` wraps it for WSL.
+
+The host list is written once. On current home-manager it becomes
+`programs.ssh.settings`; home-manager 25.11 (the proot phones) has no
+`settings`, so there each host becomes a `matchBlocks` entry with every
+option in `extraOptions`. The resulting `~/.ssh/config` has the same lines,
+with different blank-line spacing. The Legion Go S
 had only a `vivobook` alias of its own until 2026-12-11; it now has the full
 list.
 

@@ -6,8 +6,13 @@ are installed; use whichever fits the task.
 ## Layout
 
 `hm.nix` is a plain home-manager module: the package and the config file.
-Every computer gets it through `../shared.nix`. `default.nix` wraps it in
+Every computer and phone gets it through `../shared.nix`. `default.nix` wraps it in
 `home-manager.users.<name>` for a host that wants Herdr alone.
+
+The package is nixpkgs' `herdr` where the package set has one, and
+`pkgs/herdr-bin`, upstream's static aarch64 Linux binary of the same
+version, where it does not: the proot phones build from nixpkgs 25.11,
+which predates `herdr`.
 
 ## Remote attach
 

@@ -497,7 +497,12 @@
               inherit hostModule;
               pkgsSrc = nixpkgs-stable;
               extraSpecialArgs = {
-                inherit claude-code sshKeys;
+                inherit
+                  claude-code
+                  sshKeys
+                  enableRust
+                  enableGolang
+                  ;
 
                 nixvim = nixvim-stable;
                 nixpkgs = nixpkgs-stable;
@@ -520,8 +525,14 @@
             config.allowUnfree = true;
           };
           extraSpecialArgs = {
-            inherit claude-code nixvim;
+            inherit
+              claude-code
+              nixvim
+              enableRust
+              enableGolang
+              ;
             enableLaravel = false;
+            enableVolta = false;
           };
           modules = [ ./hosts/android/poco-f3 ];
         };

@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  home.packages = [ pkgs.herdr ];
+  home.packages = [ (pkgs.herdr or (pkgs.callPackage ../../../pkgs/herdr-bin { })) ];
 
   xdg.configFile."herdr/config.toml".text = ''
     onboarding = false

@@ -69,8 +69,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
         ├── nixos.nix               # NixOS workstation home entry point
         ├── shared.nix              # the home config every computer imports
         ├── packages/
-        │   ├── cli.nix             # CLI tools: every computer and the phones
-        │   └── dev.nix             # dev and embedded tools: every computer
+        │   ├── cli.nix             # CLI tools: every computer and phone
+        │   └── dev.nix             # dev and embedded tools: every computer and phone
         ├── hyprland/               # NixOS-only (Wayland compositor)
         ├── docker/                 # aliases everywhere, Colima on macOS
         ├── laravel/                # PHP 8.3, Composer, database clients
@@ -90,9 +90,9 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 ### Shared (every computer)
 
-The three Macs, the Legion Go S, the Vivobook and the PC import one home
-config, `modules/home/shared.nix`, so the shell, editor, tools and dotfiles
-are the same on all of them. GUI apps match too: Homebrew casks on the Macs,
+The three Macs, the Legion Go S, the Vivobook, the PC and the Android phones
+import one home config, `modules/home/shared.nix`, so the shell, editor,
+tools and dotfiles are the same on all of them. GUI apps match too: Homebrew casks on the Macs,
 their nixpkgs equivalents on Linux (`modules/nixos/mac-apps.nix`). What
 differs is only what one platform or device cannot share; see
 `modules/home/README.md`.
