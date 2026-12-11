@@ -24,9 +24,11 @@ Inbound keys are set via `users.users.<name>.openssh.authorizedKeys.keys` in
 resolve through the `/etc/resolver` file from
 `modules/darwin/services/tailscale.nix`.
 
-Two aliases differ from their tailnet node name: `legion` is a second alias
-for `legion-go-s`, kept because Herdr registered the machine under that name,
-and `vivobook` is `skylalaptop` (user `msdqn`).
+One alias differs from its tailnet node name: `legion` is a second alias for
+`legion-go-s`, kept because Herdr registered the machine under that name.
+`vivobook` pointed at `skylalaptop` (user `msdqn`) while the laptop ran
+Windows; since the NixOS reinstall on 2026-12-11 it is its own node, user
+`ms`.
 
 `mrscraper34` (user `mrscraper34`) is not ours: it belongs to another tailnet
 (`tail923739.ts.net`) and is shared into this one, so it keeps that tailnet's

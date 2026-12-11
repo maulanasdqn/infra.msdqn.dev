@@ -76,9 +76,10 @@
       "*" = {
         AddKeysToAgent = "yes";
       };
-      "skylalaptop" = {
-        HostName = "skylalaptop.tail17c1ab.ts.net";
-        User = "msdqn";
+      "vivobook" = {
+        HostName = "vivobook.tail17c1ab.ts.net";
+        User = "ms";
+        StrictHostKeyChecking = "accept-new";
       };
     };
   };

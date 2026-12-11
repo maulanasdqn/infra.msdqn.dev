@@ -181,14 +181,13 @@ next switch it refuses to clobber that backup, so `home-manager-deck.service`
 fails. The handler is declared in `xdg.mimeApps` instead, so overwriting
 loses nothing.
 
-To reach the Windows laptop from the Herdr app here, add the machine
-`skylalaptop` (Settings → Machines). `home.nix` declares that SSH alias, which
-points at `msdqn@skylalaptop.tail17c1ab.ts.net`. Windows has no Tailscale SSH
-server, so this goes through Windows OpenSSH with `deck`'s own key
-(`~/.ssh/id_ed25519`, generated on the device, not in this repo). `msdqn` is
-an administrator, so the public key is in
-`C:\ProgramData\ssh\administrators_authorized_keys`, not in the user's
-`~/.ssh/authorized_keys`.
+To reach the laptop from the Herdr app here, add the machine `vivobook`
+(Settings → Machines). `home.nix` declares that SSH alias, which points at
+`ms@vivobook.tail17c1ab.ts.net`. The laptop runs NixOS with Tailscale SSH, so
+no key is installed for `deck`; `StrictHostKeyChecking accept-new` lets Herdr
+connect non-interactively the first time. Until the 2026-12-11 reinstall the
+alias was `skylalaptop`, the Windows install, reached through Windows OpenSSH
+with `deck`'s own key.
 
 ### Same apps as the Macs (`apps.nix`)
 

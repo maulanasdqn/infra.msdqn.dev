@@ -44,8 +44,8 @@
           StrictHostKeyChecking = "accept-new";
         };
         "vivobook" = {
-          HostName = "skylalaptop.tail17c1ab.ts.net";
-          User = "msdqn";
+          HostName = "vivobook.tail17c1ab.ts.net";
+          User = "ms";
           StrictHostKeyChecking = "accept-new";
         };
         "mrscraper34" = {
