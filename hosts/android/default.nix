@@ -15,6 +15,25 @@
     starship
     ncurses
     coreutils
+    gnugrep
+    gnused
+    gawk
+    findutils
+    diffutils
+    gnutar
+    gzip
+    xz
+    bzip2
+    gnupatch
+    file
+    which
+    less
+    procps
+    util-linux
+    inetutils
+    iproute2
+    netcat
+    dnsutils
   ];
 
   environment.etcBackupExtension = ".bak";

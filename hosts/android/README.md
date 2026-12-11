@@ -42,7 +42,16 @@ the phones have the same shell, editor, tmux, git, ssh aliases, Herdr and
 tool lists as the desktops without duplicating them here.
 
 Included at this level: `clear`, `tput` and terminfo (needed by
-zsh/starship/TUIs), plus JetBrainsMono Nerd Font for the terminal app. Same
+zsh/starship/TUIs), plus JetBrainsMono Nerd Font for the terminal app.
+
+It also carries the base utilities every computer gets from its operating
+system: GNU grep, sed, awk, find and diff, tar and the compressors, `file`,
+`which`, `less`, procps (`ps`, `top`, `free`), util-linux, inetutils
+(`hostname`, `ping`), iproute2, netcat and the DNS tools. Nix-on-Droid's
+proot hides Android's own toybox, so before 2026-12-11 the phones had only
+`coreutils`, and oh-my-zsh, which calls `grep`, `sed` and `awk`, failed in
+places. They live here rather than in `modules/home/shared.nix` because on the
+Macs GNU grep and sed would shadow the BSD tools macOS ships. Same
 family as the desktop/hyprland setup; the **Mono** variant keeps icon glyphs
 cell-width.
 
