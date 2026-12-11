@@ -1,6 +1,9 @@
 # SSH (home)
 
-Client-side SSH config.
+Client-side SSH config. `hm.nix` is the module; every computer gets it
+through `../shared.nix`, and `default.nix` wraps it for WSL. The Legion Go S
+had only a `vivobook` alias of its own until 2026-12-11; it now has the full
+list.
 
 ## authorized_keys is NOT managed here
 
@@ -40,7 +43,7 @@ and runs SSH non-interactively, so it cannot answer a first-connection host
 key prompt. The tailnet hosts therefore set `StrictHostKeyChecking accept-new`:
 an unknown key is recorded on first use, but a changed key is still refused.
 
-The NixOS hosts and the Macs run Tailscale SSH (`tailscale up --ssh`);
-`vivobook` is Windows and answers with its own OpenSSH server. While the
+The NixOS hosts, the Vivobook included, and the Macs run Tailscale SSH
+(`tailscale up --ssh`). While the
 tailnet ACL uses `"action": "check"`, a new Tailscale SSH session prints a
 login URL and waits for browser approval.

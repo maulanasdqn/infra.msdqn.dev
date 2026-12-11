@@ -50,10 +50,32 @@
       nixfmt
       opencode
       google-cloud-sdk
+      age
+      sops
+      gnupg
+      gnumake
+      wireguard-tools
+      nmap
+      screen
+      picocom
+      minicom
+      esptool
+      espflash
+      probe-rs-tools
+      openocd
+      cargo-generate
+      ldproxy
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
       xcodes
       duti
+    ]
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
+      wl-clipboard
+      xclip
+      lsb-release
+      usbutils
+      libgpiod
     ]
     ++ lib.optionals enableRust [ rustup ]
     ++ lib.optionals enableVolta [ volta ]
@@ -82,10 +104,11 @@
 
   home.sessionPath =
     [
+      "$HOME/.local/bin"
+      "$HOME/go/bin"
       "$HOME/.bun/bin"
       "$HOME/.npm-global/bin"
     ]
     ++ lib.optionals enableRust [ "$HOME/.cargo/bin" ]
-    ++ lib.optionals enableVolta [ "$HOME/.volta/bin" ]
-    ++ lib.optionals enableGolang [ "$HOME/go/bin" ];
+    ++ lib.optionals enableVolta [ "$HOME/.volta/bin" ];
 }

@@ -206,10 +206,10 @@
         { username, enableTilingWM }:
         {
           inherit username enableTilingWM;
-          enableRust = false;
           inherit
             nixvim
             enableLaravel
+            enableRust
             enableVolta
             enableGolang
             sshKeys

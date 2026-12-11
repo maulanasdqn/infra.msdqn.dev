@@ -2,6 +2,7 @@
   pkgs,
   lib,
   claude-code ? null,
+  enableRust ? false,
   ...
 }:
 {
@@ -18,6 +19,7 @@
       fd
       jq
       yq
+      just
 
       tmux
 
@@ -26,13 +28,19 @@
       bun
       go
       python3
-
-      rustc
-      cargo
-      rustfmt
-      clippy
-      rust-analyzer
-      gcc
+    ])
+    ++ lib.optionals (!enableRust) (
+      with pkgs;
+      [
+        rustc
+        cargo
+        rustfmt
+        clippy
+        rust-analyzer
+      ]
+    )
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ]
+    ++ (with pkgs; [
 
       docker-compose
       lazydocker
@@ -46,13 +54,17 @@
       procs
       bottom
       htop
+      btop
       tldr
+      fastfetch
 
       httpie
       xh
 
       p7zip
       unrar
+      zip
+      unzip
 
       imagemagick
       ffmpeg

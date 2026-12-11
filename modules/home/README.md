@@ -9,16 +9,48 @@ pattern**:
 
 This exists so nix-on-droid (`honor`) can import `hm.nix` **directly** as a
 single-user home-manager config, without dragging in anything desktop-specific.
-`zsh/`, `starship/` and `neovim/` all use it.
+`zsh/`, `starship/`, `neovim/`, `herdr/`, `tmux/`, `git/`, `ssh/` and
+`laravel/` all use it; `docker/hm.nix` holds the shared aliases and
+`docker/default.nix` the Mac's Colima.
+
+## shared.nix: one home for every computer
+
+`shared.nix` is a plain home-manager module, imported by every computer:
+`darwin.nix` for the three Macs, `nixos.nix` for the NixOS workstations
+(`vivobook`, `pc`) and `hosts/workstation/legion-go-s/home.nix`. It holds the
+`hm.nix` of each module above, the package lists in `packages/` (`cli.nix` and
+`dev.nix`), Git LFS and the man page switch. So zsh, nvim, tmux, git, ssh,
+Herdr and every CLI and dev tool are the same on all of them. GUI apps are
+outside it: Homebrew casks on the Macs (`../darwin/homebrew`), their nixpkgs
+equivalents on Linux (`../nixos/mac-apps.nix`).
+
+On Linux it also sets `BROWSER` and the `xdg.mimeApps` handlers to Helium and
+registers Claude Code's `claude-cli://` handler. `mimeapps.list` is `force`d:
+Claude Code registers that handler by rewriting the file, which replaces the
+home-manager link. home-manager then backs it up once and refuses to clobber
+the backup on the next switch, so `home-manager-<user>.service` fails.
+Declaring the handler here means the overwrite loses nothing.
+
+What stays per machine is what one platform or device cannot share: the
+Macs' Colima, sops, wallpaper and launchd services; the workstations' battery
+notifier and the Hyprland modules; the Legion Go S's Game Mode shortcut and
+lsfg-vk. The servers, WSL and the phones do not import `shared.nix`.
+
+Before 2026-12-11 the Macs, the workstations and the Legion Go S each listed
+their own modules and packages, and had drifted apart. The move kept every
+Mac dotfile byte-identical except `.config/git/config` (Git LFS) and removed
+no package from any machine, except nixpkgs' Rust toolchain on the Vivobook,
+which `rustup` replaced.
 
 | Directory | Notes |
 |---|---|
 | `neovim/` | Editor + LSP; heaviest use of the split |
 | `zsh/`, `starship/` | Wrapper + reusable pair |
-| `packages/` | `cli.nix` shared with mobile, `nixos.nix` GUI-only |
-| `herdr/` | Wrapper + reusable pair; on the Macs and the NixOS workstations |
+| `packages/` | `cli.nix` for computers and phones, `dev.nix` for computers |
+| `tmux/`, `ssh/`, `git/`, `herdr/` | Wrapper + reusable pair |
+| `docker/` | Aliases everywhere (`hm.nix`), Colima on macOS (`default.nix`) |
+| `laravel/` | PHP 8.3 with Composer and database clients, every computer |
 | `hyprland/` | Linux desktop, only where `enableTilingWM` is on |
-| `ssh/`, `git/`, `docker/` | Small, self-contained |
 
 ## macOS apps are copied, not trampolined
 

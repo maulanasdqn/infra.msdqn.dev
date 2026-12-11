@@ -6,10 +6,6 @@
     localHostName = "macmini-mrscraper";
   };
 
-  homebrew.casks = [
-    "microsoft-edge"
-  ];
-
   determinateNix.customSettings = {
     http2 = false;
   };

@@ -6,7 +6,7 @@ was `skylalaptop` while it ran Windows.
 
 | File | What |
 |---|---|
-| `default.nix` | Host config: KDE Plasma, embedded dev tooling, the Mac app set |
+| `default.nix` | Host config: KDE Plasma |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
 | `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
@@ -52,16 +52,19 @@ mode with `balance_performance`, which is already correct for Zen3 laptops.
 
 ## Same apps as the Macs
 
-`../../../modules/nixos/mac-apps.nix` gives this machine the Macs' app set,
-like the Legion Go S. The workstation profile already brings fonts, nix-ld,
-Docker and the Android SDK (with the emulator), so the module adds only the
-dev tools and the Homebrew equivalents. Rust stays nixpkgs' toolchain from
-`cli.nix` rather than `rustup`; see `../../../modules/nixos/README.md`.
+Every computer has the same home config, `modules/home/shared.nix`: shell,
+editor, tmux, git, ssh, Herdr and every CLI and dev tool. The workstation
+profile imports `../../../modules/nixos/mac-apps.nix`, the Linux equivalents
+of the Macs' Homebrew apps (Helium, the Herdr app, Slack, Edge, Android
+Studio, …). This machine therefore has what the Macs and the Legion Go S
+have.
 
-Herdr (the CLI and the desktop app with `herdr-core`) is not in that module,
-because the Legion Go S already installs it from its `home.nix`. Every NixOS
-workstation gets it from `modules/home/nixos.nix`; see
-`../../../modules/home/herdr/README.md`.
+The embedded tools that used to be listed in `default.nix` (`espflash`,
+`esptool`, `probe-rs-tools`, `openocd`, `minicom`, `picocom`, `screen`,
+`rpi-imager`, …) and the USB serial udev rules with the `dialout` group moved
+into those shared modules on 2026-12-11, so every computer can flash a board.
+Rust is `rustup`, as everywhere; it replaced nixpkgs' toolchain here on the
+same day.
 
 ## History: Windows, then a fresh install
 

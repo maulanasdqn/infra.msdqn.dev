@@ -6,9 +6,8 @@ are installed; use whichever fits the task.
 ## Layout
 
 `hm.nix` is a plain home-manager module: the package and the config file.
-`default.nix` wraps it in `home-manager.users.<name>` for nix-darwin and NixOS
-hosts. A standalone or per-host `home.nix` (the Legion Go S) imports `hm.nix`
-directly.
+Every computer gets it through `../shared.nix`. `default.nix` wraps it in
+`home-manager.users.<name>` for a host that wants Herdr alone.
 
 ## Remote attach
 
@@ -25,11 +24,9 @@ The SSH target resolves through the tailnet aliases in `../ssh`.
 ## Desktop app
 
 On Linux the desktop app and `herdr-core` come from `pkgs/herdr-app`, a
-package of the upstream release tarball. The NixOS workstations (`vivobook`,
-`pc`) get it from `../packages/nixos.nix`, and `../nixos.nix` imports this
-module for the CLI, the same pair the Macs get. The Legion Go S installs both
-from its `home.nix` instead, because that file is also its standalone SteamOS
-home config. On macOS:
+package of the upstream release tarball, installed by
+`modules/nixos/mac-apps.nix` on every Linux computer (the Vivobook, the PC
+and the Legion Go S). On macOS:
 
 The native macOS app (`Herdr.app`) is not in nixpkgs. It comes from the Homebrew
 cask `herdr-app`, declared in `../../darwin/homebrew/default.nix`. The cask
@@ -38,6 +35,12 @@ module (`pkgs.herdr`) is separate and keeps its own config here.
 
 The app updates itself. Homebrew only installs it; a newer cask needs a
 `nix flake update homebrew-cask`.
+
+When the app adds a remote machine (Settings → Machines), it installs its own
+`herdr-core` into `~/.local/bin` on that machine and runs it as a transient
+user unit (`hc-serve-*.service`), with linger on. `~/.local/bin` comes first
+on `PATH`, so there `hc` and `herdr-core` are that copy, not the Nix one. Seen
+on the Vivobook on 2026-12-11, both were 0.1.23.
 
 ## Config
 

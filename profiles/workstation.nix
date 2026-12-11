@@ -11,6 +11,7 @@
     ./base.nix
     ../modules/nixos/android.nix
     ../modules/nixos/performance.nix
+    ../modules/nixos/mac-apps.nix
   ];
 
   users.users.${username}.extraGroups = [

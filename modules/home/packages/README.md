@@ -2,25 +2,55 @@
 
 | File | Scope |
 |---|---|
-| `cli.nix` | Shared CLI toolset, no GUI |
-| `nixos.nix` | GUI / desktop-only apps |
-| `dev.nix` | Dev tools and session variables shared by the Macs and the Legion Go S |
-| `darwin.nix` | Imports `dev.nix` for the Mac user |
+| `cli.nix` | Shared CLI toolset, no GUI: every computer and the phones |
+| `dev.nix` | Dev and embedded tools, session variables and `PATH`: every computer |
 
-`cli.nix` is imported both by the workstation home config **and** directly by
-nix-on-droid (`honor`), so phone and desktop get the same command-line tools.
-Keep it free of anything that needs a display server or compiles heavy native
-code — see `../neovim/README.md` for why mobile is sensitive to that.
+Both are plain home-manager modules. `../shared.nix` imports them for every
+computer: the three Macs, the Legion Go S, the Vivobook and the PC. The
+phones (nix-on-droid) import `cli.nix` directly. GUI apps are not here: on
+the Macs they are Homebrew casks (`../../darwin/homebrew`), on Linux their
+nixpkgs equivalents (`../../nixos/mac-apps.nix`).
 
-`nixos.nix` is workstation-specific and pulls in the shared CLI set alongside
-the desktop applications: Helium, the Herdr desktop app
-(`../../../pkgs/herdr-app`, see `../herdr`), Slack and Discord.
+Keep `cli.nix` free of anything that needs a display server or compiles heavy
+native code — see `../neovim/README.md` for why mobile is sensitive to that.
+
+Until 2026-12-11 the workstations also had `nixos.nix` (Helium, Slack,
+Discord, the Herdr app, session variables) and the Macs `darwin.nix` (an
+import of `dev.nix`). The apps moved to `../../nixos/mac-apps.nix`, the
+variables to `dev.nix` and `../shared.nix`.
+
+## Platform differences inside the lists
+
+- Rust: `cli.nix` installs nixpkgs' `rustc`, `cargo`, `rustfmt`, `clippy` and
+  `rust-analyzer` only when `enableRust` is false. With it on, `dev.nix`
+  installs `rustup`, whose `cargo` and `rustc` proxies would collide with
+  them. `config.local.nix` turns it on, so every computer runs rustup; the
+  phones, which get no `enableRust`, keep nixpkgs' toolchain. A machine new
+  to rustup needs `rustup default stable` once.
+- `gcc` is Linux-only: on macOS its `cc` and `c++` wrappers would shadow
+  Xcode's clang.
+- `dev.nix` adds `xcodes` and `duti` on macOS, and `wl-clipboard`, `xclip`,
+  `lsb-release`, `usbutils` and `libgpiod` on Linux. Claude Code and OpenCode
+  paste images through `wl-paste` or `xclip`, and tmux copies with `wl-copy`.
+- On the Macs `/opt/homebrew/bin` comes before the Nix profiles on `PATH`.
+  Where Homebrew also has a tool (`python@3.12`, `postgresql@17`), the
+  Homebrew one still runs.
+
+`dev.nix` carries the embedded tools that were the Vivobook's alone until
+2026-12-11 (`espflash`, `esptool`, `probe-rs-tools`, `openocd`, `picocom`,
+`minicom`, `screen`, `nmap`, `cargo-generate`, `ldproxy`), plus `age`, `sops`,
+`gnupg`, `gnumake` and `wireguard-tools`. On Linux, USB serial adapters need
+the udev rules and the `dialout` group from `../../nixos/mac-apps.nix`.
+
+`home.sessionPath` puts `~/.local/bin` and `~/go/bin` on every computer's
+`PATH`. Go's default `GOPATH` is `~/go`, so `go install` lands there without
+setting it; the Vivobook's explicit `GOPATH` was dropped for that reason.
 
 ## `dev.nix`
 
-A plain home-manager module, so it can be imported from any home config:
-`darwin.nix` imports it for every Mac, and `../../nixos/mac-apps.nix` for the
-Linux hosts that get the Mac app set (the Legion Go S and the Vivobook). It was the body of `darwin.nix` until
+Imported by `../shared.nix` on every computer. Before 2026-12-11 `darwin.nix`
+imported it for the Macs and `../../nixos/mac-apps.nix` for the Legion Go S
+and the Vivobook. It was the body of `darwin.nix` until
 2026-12-10; the move changed only the order of the Macs' package list. Their
 sorted package paths, session variables and `PATH` entries evaluated identical
 before and after, and the MacBook's rebuilt system had an empty
@@ -29,16 +59,14 @@ before and after, and the MacBook's rebuilt system had an empty
 `xcodes` and `duti` are macOS-only and sit behind
 `stdenv.hostPlatform.isDarwin`. `enableRust`, `enableVolta` and `enableGolang`
 are module arguments with a `false` default. The Macs get them from
-`mkDarwinSpecialArgs` and the Legion Go S from `legionGoSSpecialArgs`, both
-fed by `config.local.nix`. The workstations get `enableRust = false`, because
-`cli.nix` already gives them nixpkgs' Rust toolchain; see
-`../../nixos/README.md`.
+`mkDarwinSpecialArgs`, the Legion Go S from `legionGoSSpecialArgs` and the
+workstations from `mkWorkstationSpecialArgs`, all fed by `config.local.nix`.
 
 ## Work tools in `dev.nix`
 
 `awscli2`, `kubectl`, `k6`, `uv`, `grpcurl`, `cargo-zigbuild`, `nasm`,
-`tree-sitter` (the CLI), `go`, `nixfmt` and `opencode` install on every Mac and
-on the Legion Go S, `duti` on the Macs only. They started as MacBook-only
+`tree-sitter` (the CLI), `go`, `nixfmt` and `opencode` install on every
+computer, `duti` on the Macs only. They started as MacBook-only
 (`hosts/darwin/macbook-mrscraper`) and were made shared on 2026-12-10. The Mac mini had Homebrew copies of `go`,
 `k6`, `kubernetes-cli` and `protobuf`; zap removes those, and these take over.
 
@@ -71,7 +99,7 @@ Three look covered elsewhere but are not:
 ## Browsers
 
 Helium (packaged locally in `../../../pkgs/helium-browser`) is the only browser.
-`../nixos.nix` sets both `BROWSER` and every `xdg.mimeApps` http/html handler
+On Linux, `../shared.nix` sets both `BROWSER` and every `xdg.mimeApps` http/html handler
 to `helium.desktop`. Adding another browser here does not make it the default;
 those handlers would have to change too.
 

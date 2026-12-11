@@ -34,8 +34,8 @@ in
   ];
 
   environment.systemPackages = with pkgs; [
-    android-studio
     android-tools
+    scrcpy
     androidSdk
     jdk17
     gradle

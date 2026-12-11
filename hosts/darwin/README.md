@@ -41,6 +41,5 @@ one machine and cannot be shared:
 | all | `networking` names | Identity. |
 | `macbook-mrscraper/` | `nix-homebrew.autoMigrate = mkForce true` | One-time takeover of a hand-installed Homebrew; inert since. |
 | `macbook-mrscraper/` | no `swiftlint`, no `chromium` (gated in `modules/darwin/homebrew`) | Cannot install there: no full Xcode, and the cask is disabled upstream. |
-| `macmini-mrscraper/` | `microsoft-edge` cask | Used on the mini only. |
 | `macmini-mrscraper/` | `http2 = false` | Works around a fetcher hang seen on that machine. |
 | `macmini-mrscraper/` | never sleeps, display never sleeps | It is the always-on box reached over Tailscale; the laptops must sleep. |

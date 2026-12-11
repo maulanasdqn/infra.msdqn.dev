@@ -1,6 +1,5 @@
-{ username, ... }:
 {
-  home-manager.users.${username}.programs.tmux.extraConfig = ''
+  programs.tmux.extraConfig = ''
     set -g @rose_pine_variant 'main'
     set -g status-position bottom
     set -g status-justify left

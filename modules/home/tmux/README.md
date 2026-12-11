@@ -1,8 +1,21 @@
 # tmux
 
-`default.nix` enables tmux with sensible, yank and resurrect, plus the
+`hm.nix` enables tmux with sensible, yank and resurrect, plus the
 `tmux-startup` script (`t` alias) that creates the fixed project sessions.
-`keybindings.nix` and `theme.nix` add to `extraConfig`.
+`keybindings.nix` and `theme.nix` add to `extraConfig`. `default.nix` wraps
+`hm.nix` in `home-manager.users.<name>` for the servers and WSL; the
+computers get it through `../shared.nix`.
+
+Copy mode pipes the selection to `pbcopy` on macOS and to `wl-copy` on Linux
+(from `wl-clipboard`, which `../packages/dev.nix` installs there). Until
+2026-12-11 it was `pbcopy` everywhere, which does not exist on Linux.
+
+The order inside `tmux.conf` is: `hm.nix`'s own block (`mkBefore`), the
+keybindings, the theme, then continuum. That was the order while each file
+wrapped itself in `home-manager.users`; as plain modules the definitions
+merge the other way round, so `hm.nix` uses `mkBefore` and imports
+`theme.nix` before `keybindings.nix`. The Macs' `tmux.conf` stayed
+byte-identical across that change.
 
 ## persistence.nix
 

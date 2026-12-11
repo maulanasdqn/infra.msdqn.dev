@@ -6,29 +6,43 @@ Shared modules for the NixOS hosts (workstations and VPS).
 |---|---|
 | `performance.nix` | Workstation performance tuning |
 | `sops.nix` | Secret management via sops-nix |
-| `mac-apps.nix` | The Macs' app set from nixpkgs, for Linux hosts |
+| `mac-apps.nix` | The Macs' app set from nixpkgs, for Linux computers |
+| `android.nix` | Android SDK with the emulator, `android-tools` and `scrcpy`, for the workstations |
 
 ## mac-apps.nix
 
-Gives a NixOS host the apps every Mac has: `../home/packages/dev.nix` for the
-user, `glab` and `clan-cli`, the Pritunl client with its root daemon, and the
-nixpkgs equivalent of each Homebrew formula and cask in
-`../darwin/homebrew`. Imported by `hosts/workstation/legion-go-s/apps.nix` and
-`hosts/workstation/vivobook`. The mapping from Homebrew names, and what has
-no Linux equivalent, is in `hosts/workstation/legion-go-s/README.md`.
+Gives a NixOS host the apps every Mac has: `glab` and `clan-cli`, the Pritunl
+client with its root daemon, and the nixpkgs equivalent of each Homebrew
+formula and cask in `../darwin/homebrew`, including Helium, the Herdr app,
+Microsoft Edge, Android Studio and Raspberry Pi Imager. Imported by
+`profiles/workstation.nix` (Vivobook, PC) and
+`hosts/workstation/legion-go-s/apps.nix`. The mapping from Homebrew names,
+and what has no Linux equivalent, is in
+`hosts/workstation/legion-go-s/README.md`. The CLI and dev tools are not
+here: every computer gets them from `../home/shared.nix`.
+
+PHP and the PostgreSQL client come from `../home/laravel` (PHP 8.3 with the
+Laravel extensions, `postgresql_17`), as on the Macs. A plain `php83` here
+would collide with that PHP in the home profile, so it was dropped on
+2026-12-11.
+
+It also opens USB serial adapters (Espressif `303a`, Silicon Labs `10c4`,
+WCH `1a86`) to the user and adds the user to `dialout`, so the embedded tools
+in `../home/packages/dev.nix` flash boards without root. These rules were the
+Vivobook's alone until 2026-12-11.
 
 It leaves fonts, nix-ld, Docker and the Android SDK to the host:
 `profiles/workstation.nix` already brings all four on the workstations, with
-settings that differ from the Legion Go S. Pritunl's service and Slack and
-Discord are also declared by the workstation profile and
-`../home/packages/nixos.nix`; on the Vivobook both definitions apply, which
-is harmless (same packages, same `wantedBy`).
+settings that differ from the Legion Go S. Pritunl's service is also declared
+by the workstation profile; on the workstations both definitions apply, which
+is harmless (same package, same `wantedBy`).
 
-`dev.nix` adds `rustup` when `enableRust` is true. The workstations already
-get nixpkgs' `rustc` and `cargo` from `../home/packages/cli.nix`, and
-`rustup` ships its own `cargo`/`rustc` proxies, so the two would collide in
-the home-manager profile. `mkWorkstationSpecialArgs` in `flake.nix` therefore
-passes `enableRust = false`; nothing else on the workstations reads it.
+`../home/packages/dev.nix` adds `rustup` when `enableRust` is true, and
+`../home/packages/cli.nix` then leaves out nixpkgs' Rust toolchain, whose
+`cargo` and `rustc` would collide with rustup's proxies. Since 2026-12-11
+`mkWorkstationSpecialArgs` in `flake.nix` passes the configured `enableRust`,
+like the Macs and the Legion Go S. Before that it forced `false`, and the
+workstations used nixpkgs' toolchain.
 
 ## performance.nix
 

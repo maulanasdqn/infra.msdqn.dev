@@ -153,6 +153,14 @@ only consumers were fluent-bit and the wazuh agent, both removed. See
 
 ## workstation.nix
 
+### Same apps as the Macs
+
+The profile imports `../modules/nixos/mac-apps.nix`, the Linux equivalents of
+the Macs' Homebrew apps, so every workstation gets them; the Legion Go S
+imports the same module from its `apps.nix`. The home config comes from
+`../modules/home/shared.nix` through `../modules/home/nixos.nix`. Until
+2026-12-11 only the Vivobook imported `mac-apps.nix`, from its host file.
+
 ### Desktop: `enableTilingWM`
 
 Everything Hyprland-specific is gated on `enableTilingWM`: ReGreet on greetd

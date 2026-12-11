@@ -7,18 +7,12 @@
 }:
 {
   imports = [
-    ./packages/nixos.nix
-    ./git
-    ./starship
-    ./zsh
-    ./neovim
-    ./tmux
-    ./ssh
-    ./herdr
     ./hyprland
   ];
 
   home-manager.users.${username} = {
+    imports = [ ./shared.nix ];
+
     home = {
       username = username;
       homeDirectory = "/home/${username}";
@@ -26,20 +20,6 @@
     };
 
     programs.home-manager.enable = true;
-
-    home.sessionVariables.BROWSER = "helium-browser";
-
-    xdg.mimeApps = {
-      enable = true;
-      defaultApplications = {
-        "text/html" = "helium.desktop";
-        "x-scheme-handler/http" = "helium.desktop";
-        "x-scheme-handler/https" = "helium.desktop";
-        "x-scheme-handler/about" = "helium.desktop";
-        "x-scheme-handler/unknown" = "helium.desktop";
-        "application/xhtml+xml" = "helium.desktop";
-      };
-    };
 
     systemd.user.services.battery-monitor = {
       Unit = {

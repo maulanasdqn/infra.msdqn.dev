@@ -9,7 +9,7 @@ The directory serves two configurations from one user environment:
 
 | File | Used by | What |
 |---|---|---|
-| `home.nix` | both | The `deck` user: zsh, starship, nixvim, git, CLI tools |
+| `home.nix` | both | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
 | `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS + Jovian, replacing SteamOS |
 | `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
@@ -159,30 +159,29 @@ because no hibernation resume device is configured.
 
 ### Desktop apps, browser and herdr
 
-`home.nix` installs the Helium browser (`pkgs/helium-browser`) and makes it the
-default for http(s) and HTML through `xdg.mimeApps`, the same as the
-workstations. It also imports `modules/home/herdr/hm.nix`, so
-`herdr --remote legion-go-s` works from every tailnet machine. The Herdr
-desktop app (`pkgs/herdr-app`, with `herdr-core`) is installed too; the first
-start turns on linger for `deck` so the core keeps running between logins.
+`home.nix` imports `modules/home/shared.nix`, the home config every computer
+shares: zsh, starship, nixvim (with claudecode.nvim), tmux, git, the ssh
+aliases, Herdr's CLI and config, the Docker and Laravel aliases, and the
+`cli.nix` and `dev.nix` package lists. `herdr --remote legion-go-s` works from
+every tailnet machine. Before 2026-12-11 `home.nix` had its own shorter list
+and no tmux config, no claudecode.nvim and only one ssh alias.
 
-OpenCode (`opencode`) comes from nixpkgs in `home.nix`, like `claude-code`.
-The `~/.opencode/bin` entry in `steamos.nix` is only for a copy from its curl
-installer on SteamOS; nothing is installed there on NixOS.
+On Linux `shared.nix` also makes Helium the default for http(s) and HTML
+through `xdg.mimeApps`, registers Claude Code's `claude-cli://` handler, and
+`force`s `~/.config/mimeapps.list`; `modules/home/README.md` explains why.
+`dev.nix` installs `wl-clipboard` and `xclip` on Linux, so image paste works
+in Claude Code and OpenCode (both read the clipboard through `wl-paste` or
+`xclip`) and tmux copies with `wl-copy`.
 
-`wl-clipboard` and `xclip` are in `home.nix` so image paste works in Claude
-Code and OpenCode. Both read the clipboard by running `wl-paste` (Wayland) or
-`xclip` (X11). Without either, pasting a screenshot does nothing.
-
-`~/.config/mimeapps.list` has `force = true`. Claude Code registers its
-`claude-cli://` handler by rewriting that file, which replaces the Home Manager
-link. Home Manager then backs it up to `mimeapps.list.backup` once, and on the
-next switch it refuses to clobber that backup, so `home-manager-deck.service`
-fails. The handler is declared in `xdg.mimeApps` instead, so overwriting
-loses nothing.
+The Helium browser and the Herdr desktop app (`pkgs/herdr-app`, with
+`herdr-core`) come from `modules/nixos/mac-apps.nix` through `apps.nix`. The
+app's first start turns on linger for `deck` so the core keeps running
+between logins. OpenCode (`opencode`) comes from `dev.nix` and `claude-code`
+from `cli.nix`. The `~/.opencode/bin` entry in `steamos.nix` is only for a
+copy from its curl installer on SteamOS; nothing is installed there on NixOS.
 
 To reach the laptop from the Herdr app here, add the machine `vivobook`
-(Settings → Machines). `home.nix` declares that SSH alias, which points at
+(Settings → Machines). `modules/home/ssh` declares that SSH alias, which points at
 `ms@vivobook.tail17c1ab.ts.net`. The laptop runs NixOS with Tailscale SSH, so
 no key is installed for `deck`; `StrictHostKeyChecking accept-new` lets Herdr
 connect non-interactively the first time. Until the 2026-12-11 reinstall the
@@ -195,10 +194,11 @@ Since 2026-12-10 the device installs what the Macs install, from nixpkgs.
 The app list itself is `modules/nixos/mac-apps.nix`, shared with the Vivobook;
 `apps.nix` adds what that module leaves to the host:
 
-- `modules/nixos/mac-apps.nix`: the Macs' dev tool list
-  (`modules/home/packages/dev.nix`: `awscli2`, `kubectl`, `go`, `rustup`,
-  `volta`, `google-cloud-sdk`, …, with the same session variables and `PATH`
-  entries), `glab` and `clan-cli`, and the Homebrew equivalents below.
+- `modules/nixos/mac-apps.nix`: `glab` and `clan-cli`, the Homebrew
+  equivalents below, and the USB serial rules for the embedded tools. The
+  Macs' dev tool list (`awscli2`, `kubectl`, `go`, `rustup`, `volta`,
+  `google-cloud-sdk`, …) comes from `modules/home/shared.nix` through
+  `home.nix`.
 - `modules/darwin/android.nix`: Android SDK (platforms 34 and 35, NDK 27.2),
   JDK 17, Gradle, Kotlin and scrcpy, with `ANDROID_HOME` and `JAVA_HOME`.
 - The three Nerd Fonts from `modules/darwin/fonts`, nix-ld and Docker, which
@@ -208,14 +208,16 @@ The nixpkgs equivalent of each Homebrew formula and cask:
 
 | Mac (Homebrew) | Here (nixpkgs) |
 |---|---|
-| `chromium`, `slack`, `postman`, `discord`, `kitty`, `mitmproxy`, `proton-pass` | same name |
+| `chromium`, `slack`, `postman`, `discord`, `kitty`, `mitmproxy`, `proton-pass`, `microsoft-edge`, `android-studio` | same name |
+| `raspberry-pi-imager` | `rpi-imager` |
 | `obs` | `obs-studio` |
 | `protonvpn` | `proton-vpn` |
 | `pritunl` | `pritunl-client`, plus its root daemon `pritunl-client.service`, which the GUI talks to |
 | `microsoft-teams` | `teams-for-linux`, unofficial: Microsoft has no Linux desktop app |
 | `figma` | `figma-linux`, unofficial: Figma has no Linux desktop app |
-| `helium-browser`, `herdr-app` | already in `home.nix` |
-| `postgresql@17`, `php@8.3`, `poppler` | `postgresql_17`, `php83`, `poppler-utils` (packages only, no database service, as on the Macs) |
+| `helium-browser`, `herdr-app` | `pkgs/helium-browser`, `pkgs/herdr-app` |
+| `postgresql@17`, `php@8.3` | `postgresql_17` and PHP 8.3 with the Laravel extensions, from `modules/home/laravel` on every computer (packages only, no database service, as on the Macs) |
+| `poppler` | `poppler-utils` |
 | `apktool`, `jadx`, `maven`, `shaderc` | same name |
 | `gstreamer` | `gst_all_1.gstreamer` plus the base, good, bad and ugly plugin sets, which the Homebrew formula bundles |
 | `llama.cpp` | `llama-cpp-vulkan`, so it runs on the Radeon 680M as the Mac build runs on Metal |
@@ -229,7 +231,6 @@ Left out:
   talks to the same S3 API.
 - `python@3.12`: it would put 3.12 ahead of the system `python3` (3.14) on
   `deck`'s `PATH`. `uv python install 3.12` gives a 3.12 when one is needed.
-- `microsoft-edge`: the Mac mini's alone.
 
 `programs.nix-ld` is on so that what Volta, uv and npm download runs. Those
 tools fetch prebuilt, dynamically linked binaries (Node.js releases, Python
@@ -237,7 +238,7 @@ builds, native npm modules) that ask for `/lib64/ld-linux-x86-64.so.2`, which
 NixOS does not have without it.
 
 `apps.nix` is imported only from `default.nix`. `steamos.nix` does not see it,
-so the SteamOS package list stays lean.
+so the SteamOS config has none of the GUI apps.
 
 ### EmuDeck
 
@@ -416,10 +417,12 @@ SteamOS 3.5+ ships an empty `/nix` mountpoint and bind-mounts it from
 `/home/.steamos/offload/nix` (`nix.mount`). The store lives on the `/home`
 partition and survives OS updates.
 
-`/home` was 98% full (12 GB free) when this host was added, so the package list
-in `home.nix` is deliberately lean: it does **not** import
-`modules/home/packages/cli.nix`. That file brings the Rust toolchain, Go,
-ffmpeg, imagemagick and docker tooling, several GB in all. `nix.gc` runs weekly
+`/home` was 98% full (12 GB free) when this host was added, so `home.nix`
+was kept lean and did not import `modules/home/packages/cli.nix`. Since
+2026-12-11 it imports the shared home config with `cli.nix` and `dev.nix`,
+several GB more (the Rust toolchain, Go, ffmpeg, imagemagick, docker
+tooling, the cloud CLIs). If SteamOS is ever reinstalled, check the free
+space on `/home` before the first switch. `nix.gc` runs weekly
 (a systemd user timer) and deletes generations older than 7 days. The
 home-manager gc timer finds `nix-collect-garbage` through `nix.package`, which
 is why `nix.package = pkgs.nix` is set.
@@ -476,8 +479,10 @@ The hand-written `~/.zshrc` and `~/.zprofile` from before Nix were moved to
   so Nix-installed programs behave on a non-NixOS distro. Its `gpu` part is off:
   it wants a root `non-nixos-gpu-setup` service, and nothing here is a GUI or GL
   app.
-- git is configured inline in `home.nix`: `modules/home/git/` wraps itself in
-  `home-manager.users.<name>` and cannot be imported into a standalone config.
+- git comes from `modules/home/git/hm.nix` through `shared.nix`. It was
+  configured inline here until 2026-12-11, because the `default.nix` wrapper
+  sets `home-manager.users.<name>` and cannot be imported into a standalone
+  config.
 - `build-system` is `mkForce`d because the shared zsh aliases point it at
   nix-darwin.
 - Splitting the original single file into `home.nix` and `steamos.nix` changed

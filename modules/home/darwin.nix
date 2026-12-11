@@ -10,20 +10,10 @@
 }:
 {
   imports = [
-    ./packages/darwin.nix
-    ./git
-    ./starship
-    ./zsh
-    ./neovim
-
-    ./tmux
-    ./herdr
     ./docker
-    ./ssh
     ./sops
     ./services
     ./wallpaper
-    ./laravel
   ];
 
   nixpkgs.config.allowUnfree = true;
@@ -34,6 +24,7 @@
     { manual.manpages.enable = false; }
   ];
   home-manager.users.${username} = {
+    imports = [ ./shared.nix ];
     home.stateVersion = "24.11";
     targets.darwin = {
       copyApps.enable = true;

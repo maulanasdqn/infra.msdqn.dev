@@ -66,14 +66,14 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
     │   └── git-sync.nix            # VPS config sync from git
     └── home/
         ├── darwin.nix              # macOS home entry point
-        ├── nixos.nix               # NixOS home entry point
+        ├── nixos.nix               # NixOS workstation home entry point
+        ├── shared.nix              # the home config every computer imports
         ├── packages/
-        │   ├── dev.nix             # dev tools shared by the Macs and the Legion Go S
-        │   ├── darwin.nix          # macOS packages
-        │   └── nixos.nix           # NixOS packages
+        │   ├── cli.nix             # CLI tools: every computer and the phones
+        │   └── dev.nix             # dev and embedded tools: every computer
         ├── hyprland/               # NixOS-only (Wayland compositor)
-        ├── docker/                 # macOS-only (Colima)
-        ├── laravel/                # macOS-only
+        ├── docker/                 # aliases everywhere, Colima on macOS
+        ├── laravel/                # PHP 8.3, Composer, database clients
         ├── services/               # macOS-only
         ├── sops/                   # macOS-only
         ├── wallpaper/              # macOS-only
@@ -88,15 +88,25 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 ## What's Included
 
-### Shared (Both Platforms)
+### Shared (every computer)
+
+The three Macs, the Legion Go S, the Vivobook and the PC import one home
+config, `modules/home/shared.nix`, so the shell, editor, tools and dotfiles
+are the same on all of them. GUI apps match too: Homebrew casks on the Macs,
+their nixpkgs equivalents on Linux (`modules/nixos/mac-apps.nix`). What
+differs is only what one platform or device cannot share; see
+`modules/home/README.md`.
 
 | Component | Description |
 |-----------|-------------|
-| **Neovim** | Full IDE with LSP, Treesitter, Telescope, Rose Pine theme |
+| **Neovim** | Full IDE with LSP, Treesitter, Telescope, Rose Pine theme, claudecode.nvim |
 | **Zsh** | Oh-My-Zsh, syntax highlighting, autosuggestions |
 | **Starship** | Cross-shell prompt |
 | **Tmux** | Terminal multiplexer with Rose Pine theme |
-| **Git** | Git configuration with delta |
+| **Git** | Git configuration with delta and LFS |
+| **SSH** | Aliases for every tailnet machine |
+| **Herdr** | Agent multiplexer: the CLI and its config |
+| **CLI and dev tools** | `modules/home/packages/cli.nix` and `dev.nix`, including the embedded (ESP32, probe-rs) tools |
 
 ### macOS (nix-darwin)
 
@@ -402,7 +412,7 @@ Edit `config.nix` to customize your setup:
 | `vpsDigitalOceanHostname` | VPS | DigitalOcean hostname |
 | `acmeEmail` | VPS | Email for Let's Encrypt SSL certificates |
 | `enableLaravel` | macOS | Enable PHP/Laravel stack |
-| `enableRust` | macOS | Enable Rust toolchain |
+| `enableRust` | Computers | Rust from `rustup` instead of nixpkgs' toolchain |
 | `enableVolta` | macOS | Enable Volta (Node.js manager) |
 | `sshKeys` | All | SSH public keys for authorized access |
 
