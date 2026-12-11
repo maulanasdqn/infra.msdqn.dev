@@ -10,6 +10,7 @@
     ./disk-config.nix
     ./apps.nix
     ../../../profiles/base.nix
+    ./gaming.nix
   ];
 
   networking.hostName = "legion-go-s";
@@ -17,21 +18,6 @@
   system.stateVersion = lib.mkForce "26.11";
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
-
-  jovian = {
-    hardware.has.amd.gpu = true;
-
-    steam = {
-      enable = true;
-      autoStart = true;
-      user = username;
-      desktopSession = "plasma";
-    };
-
-    decky-loader.enable = true;
-  };
-
-  jovian.steam.updater.splash = "bgrt";
 
   boot = {
     loader.timeout = 0;
@@ -50,7 +36,7 @@
     ];
   };
 
-  boot.kernelPackages = pkgs.jovianPackages.linuxPackages;
+  boot.kernelPackages = pkgs.steamosPackages.linuxPackages;
 
   boot.kernelPatches = [
     {

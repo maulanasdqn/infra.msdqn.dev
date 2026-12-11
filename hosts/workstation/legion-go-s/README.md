@@ -2,8 +2,8 @@
 
 A Lenovo Legion Go S, model `83L3` ("Legion Go S 8ARP1"): Ryzen Z2 Go, Radeon
 680M (Rembrandt, `1002:1681`), MediaTek MT7922 Wi-Fi, SK hynix 512 GB NVMe. It
-ships with SteamOS, which names it `steamdeck`. It is **not** a Steam Deck. That
-matters for Jovian, see below.
+ships with SteamOS, which names it `steamdeck`. It is **not** a Steam Deck, so
+none of the Steam Deck hardware support is installed; see "Game Mode" below.
 
 The directory serves two configurations from one user environment:
 
@@ -11,24 +11,23 @@ The directory serves two configurations from one user environment:
 |---|---|---|
 | `home.nix` | both | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
 | `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
-| `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS + Jovian, replacing SteamOS |
+| `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS, replacing SteamOS |
 | `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
+| `gaming.nix` and the files it imports, `pkgs/` | `nixosConfigurations.legion-go-s` | SteamOS's Game Mode on NixOS; see "Game Mode" |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
 ## Status (2026-12-06)
 
-NixOS + Jovian is installed and in daily use, and the owner has tested it on the
+NixOS with Game Mode is installed and in daily use, and the owner has tested it on the
 hardware: it works the same as SteamOS did. See "Verified on hardware" for the
 list. `steamos.nix` is kept only for reinstalling SteamOS with Nix on top.
 
-## NixOS + Jovian
+## NixOS with Game Mode
 
-Jovian is copied into `jovian/` here, not used as a flake input, and cut
-down to what this device uses (no Steam Deck support). See its README.
-
-- `jovian.steam.enable` + `autoStart` boots straight into Game Mode as `deck`.
-  "Switch to Desktop" in Steam starts the `plasma` session.
+- `game-mode.nix` boots straight into Game Mode as `deck` (SDDM autologin into
+  the `gamescope-wayland` session). "Switch to Desktop" in Steam starts the
+  `plasma` session.
 - `kde-baloo` runs with `QT_QPA_PLATFORM=offscreen`. The Baloo indexer can
   start before the Plasma session exports `WAYLAND_DISPLAY`/`DISPLAY` to the
   systemd user manager (Game Mode → Desktop switching makes this common). Its
@@ -38,10 +37,10 @@ down to what this device uses (no Steam Deck support). See its README.
   `overrideStrategy = "asDropin"`: the unit ships via the Plasma profile, not
   `systemd.packages`, so without it NixOS writes a whole replacement unit with
   no `ExecStart` and systemd rejects it as a bad setting.
-- `jovian.decky-loader.enable` provides Decky plugins.
+- `decky.nix` runs Decky Loader for plugins.
 - **Silent boot.** Plymouth with the `bgrt` theme keeps the Lenovo firmware
   logo on screen from power-on, with a spinner, until Steam starts.
-  `jovian.steam.updater.splash = "bgrt"` makes Steam's own loading screen show
+  The `steam-updater-splash` service makes Steam's own loading screen show
   the same logo. The default `steamos` splash crops the Deck artwork to 16:9 on
   this 16:10 panel. The systemd initrd hands off to Plymouth cleanly. It is
   the only initrd NixOS 27.05 has, so `boot.initrd.systemd.enable` and
@@ -53,24 +52,24 @@ down to what this device uses (no Steam Deck support). See its README.
 - **`boot.loader.timeout = 0`** skips the systemd-boot menu, which saved about
   5 s per boot. Hold Space (or tap it repeatedly) while powering on to bring the
   menu back and pick an older generation.
-- `jovian.hardware.has.amd.gpu` turns on early KMS and lets Steam's brightness
-  slider write the backlight.
-- **`jovian.devices.steamdeck` is deliberately off.** It installs Valve Jupiter
-  and Galileo hardware support: Steam Deck kernel defaults, BIOS and controller
-  firmware updaters, `jupiter-fan-control`, Deck DSP audio and OLED mura
-  correction. None of that matches this hardware, and the firmware updaters
-  target a different machine. Jovian has no Legion Go S device module.
-- `boot.kernelPackages` is Jovian's Valve `neptune` kernel (`7.2.7-valve2` at
-  the vendored commit). SteamOS runs `7.2.15-valve1` from the same tree on this
+- `amd-gpu.nix` turns on early KMS and lets Steam's brightness slider write
+  the backlight.
+- **No Steam Deck hardware support.** Valve's Jupiter and Galileo support
+  (Steam Deck kernel defaults, BIOS and controller firmware updaters,
+  `jupiter-fan-control`, Deck DSP audio, OLED mura correction) matches none
+  of this hardware, and its firmware updaters target a different machine. It
+  was never enabled and has been deleted; see "Game Mode".
+- `boot.kernelPackages` is Valve's `neptune` kernel from `pkgs/linux`
+  (`7.2.7-valve2`). SteamOS runs `7.2.15-valve1` from the same tree on this
   device, so it is the kernel known to support the Go S. It is not on
-  cache.nixos.org, so **it compiles locally**, as do Jovian's gamescope and
-  other patched packages. Use `--build-host` on a stronger machine if the
-  handheld is too slow.
-- `jovian.steamos.*` (on through `useSteamOSConfig`) mirrors SteamOS: kernel
-  cmdline, sysctl, zram, earlyoom, bluetooth and automount.
+  cache.nixos.org, so **it compiles locally**, as do gamescope and the other
+  patched packages in `pkgs/`. Use `--build-host` on a stronger machine if
+  the handheld is too slow.
+- `steamos-parity.nix` mirrors SteamOS: kernel cmdline, sysctl, zram,
+  earlyoom, bluetooth, HDMI-CEC and SD card automount.
 - User, SSH keys, locale and nix settings come from `profiles/base.nix`.
   `profiles/workstation.nix` is not imported: its greetd, regreet and Hyprland
-  setup would fight Jovian's autostart display manager.
+  setup would fight Game Mode's autostart display manager.
 - Tailscale with `--ssh` and OpenSSH (keys only) are set up like the
   workstations, so clan reaches the device as `deck@legion-go-s`.
 
@@ -136,19 +135,19 @@ Checked against the running SteamOS 3.9.7 on this device:
 
 | | SteamOS | Here |
 |---|---|---|
-| Kernel | `linux-neptune-72` 7.2.15-valve1 | Jovian `neptune` 7.2.7-valve2 |
-| Kernel cmdline | `grub-steamos` set | same (`dcdebugmask=0x60000` fixed in vendor); `fbcon`/`fsck.*` not used on NixOS |
-| sysctl | `/usr/lib/sysctl.d` | same values (Jovian typo fixed in vendor) |
+| Kernel | `linux-neptune-72` 7.2.15-valve1 | `neptune` 7.2.7-valve2 (`pkgs/linux`) |
+| Kernel cmdline | `grub-steamos` set | same (`dcdebugmask=0x60000`, see "Local changes"); `fbcon`/`fsck.*` not used on NixOS |
+| sysctl | `/usr/lib/sysctl.d` | same values (upstream typo fixed, see "Local changes") |
 | THP / MGLRU | `always` / `madvise` / `advise`, MGLRU on | same, via tmpfiles |
-| zram | zstd, 50% of RAM, priority 100 | same (`jovian.steamos.enableZram`) |
+| zram | zstd, 50% of RAM, priority 100 | same (`steamos-parity.nix`) |
 | Disk swap | 4 GiB `/home/swapfile` | 4 GiB `/var/lib/swapfile` |
 | steamos-manager | 26.4.1, `legion-go-s.toml` | 26.4.1, same profile |
 | inputplumber | 0.78.0, `50-legion_go_s.yaml` | 0.78.0 |
 | gamescope | 3.16.30.2, `lenovo.legiongos.lcd.lua` | 3.16.30.1 |
 | CPU scheduler | `none` (`lavd` available) | same (`scx` installed, not started) |
-| earlyoom, upower, vpower, dmemcg-booster, powerbuttond | running | enabled by `jovian.steam` |
+| earlyoom, upower, vpower, dmemcg-booster, powerbuttond | running | enabled by `game-mode.nix` |
 | gamemode | user service | `programs.gamemode` |
-| Decky (`plugin_loader`) | running | `jovian.decky-loader` |
+| Decky (`plugin_loader`) | running | `decky.nix` |
 | Audio | stock PipeWire `filter-chain`, no Legion-specific DSP | stock PipeWire |
 | Bluetooth | `btusb reset=1`, SteamOS bluez settings | same |
 
@@ -156,6 +155,136 @@ Not carried over: Valve-internal services (`steamos-log-submitter`,
 `gpu-trace`, `kdumpst`, `steamos-devkit-service`), `firewalld` (NixOS's
 firewall is used), and `jupiter-hibernate-disable`, which has nothing to do
 because no hibernation resume device is configured.
+
+### Game Mode
+
+| File | What |
+|---|---|
+| `gaming.nix` | Imports the five below, and nothing else |
+| `decky.nix` | Decky Loader, running plugins as the `decky` system user |
+| `pkgs/` | The packages, as the `pkgs.steamosPackages` overlay scope; see `pkgs/README.md` |
+| `amd-gpu.nix` | `amdgpu` in the initrd for early KMS, and write access to the backlight for Steam's brightness slider |
+| `game-mode.nix` | Steam and the gamescope session: SDDM autologin, steamos-manager, InputPlumber, powerbuttond, vpower, dmemcg-booster, the `scx` unit (installed, not started), the session environment and the updater splash |
+| `steamos-parity.nix` | SteamOS's defaults: kernel cmdline, sysctl, THP and MGLRU, zram, earlyoom, BlueZ settings, HDMI-CEC, SD card automount, a readable product serial |
+
+All of it comes from [Jovian-NixOS](https://github.com/Jovian-Experiments/Jovian-NixOS)
+at `20fc34cc1c52074b5b04d5755317c8b4dd6703bb` (2026-10-22), under the MIT
+licence in `pkgs/COPYING`. That is the last upstream commit tested against
+nixpkgs of 2026-10-16; the next one (`12c2f35`) moves to newer nixpkgs. Until
+2026-12-11 this was a copy of upstream's module tree (`vendor/jovian`, then
+`jovian/` here) driven by `jovian.*` options. On that day:
+
+1. The Steam Deck device modules, `jovian.workarounds` and 13 packages
+   nothing here builds were deleted (Deck firmware and BIOS updates, fan
+   control, gyro, DSP audio, Valve's Mesa and PipeWire, `kcgroups`,
+   `plasma-foreground-booster`, `linux-firmware-holo`, the hardware survey).
+   The system changed by one udev line: `hw-support.nix` chmod'ed the
+   brightness files of `i2c-ANX7580A:00`, the Steam Deck OLED's display
+   bridge, whenever AMD backlight control was on. This device has no such
+   bridge (`/sys/bus/i2c/devices` lists none), so the rule never fired.
+2. The modules were written out as the plain config in the files above, with
+   this device's values filled in (user `deck`, desktop session `plasma`,
+   splash `bgrt`, Decky as `decky`), keeping upstream's `mkDefault`,
+   `mkForce` and `mkAfter` priorities. The toplevel `drvPath` stayed
+   `aygdvfrv…`, the system already running.
+3. The names this repo owns lost "jovian": the user unit
+   `jovian-setup-desktop-session` is `steam-desktop-session`, the service
+   `jovian-updater-logo-helper` is `steam-updater-splash`, the splash moved
+   from `/run/jovian/steam-splash.png` to `/run/steam-updater/splash.png`,
+   and a polkit rule comment was reworded. `nix-diff` showed only those two
+   units, the polkit rules file and the session environment file changing.
+   Package names and sources keep upstream's names; see `pkgs/README.md`.
+
+`gaming.nix` exists for list order. NixOS merges definitions from deeper
+imports first, and the kernel cmdline, the udev rules, the udev, D-Bus and
+systemd package lists and `environment.systemPackages` all end up in
+derivations in that order. One level below `default.nix`, the files merge
+in the order they had as Jovian modules; imported straight from
+`default.nix`, those lists come out reordered and the system's hash changes
+although nothing installed does. For the same reason `steamos-parity.nix`
+lists the udev packages as `cecd`, `inputattach-cec-units`,
+`jupiter-hw-support`, the order upstream's CEC and automount modules
+produced.
+
+Upstream's notes on the code, carried over from its comments:
+
+- `game-mode.nix`
+  - SDDM runs on Wayland: Valve uses the X11 greeter, but with autologin it is
+    never seen, and Wayland costs less closure.
+  - `display-manager`'s `ExecStartPre` deletes
+    `/etc/sddm.conf.d/zzt-steamos-temp-login.conf`, Valve's failsafe for a
+    reboot with a broken config. The empty `/etc/sddm.conf.d/holo.conf`
+    tells steamos-manager it may manage the session.
+  - Steam sometimes resets the default desktop session, so
+    `steam-desktop-session` sets it back to `plasma` at every graphical
+    session.
+  - Any global `XKB_DEFAULT_*` variable is copied into the gamescope
+    session, the closest a Wayland session has to a keyboard config.
+  - `net.ipv4.tcp_mtu_probing` as Valve has it (ValveSoftware/SteamOS#1006).
+  - InputPlumber is required by steamos-manager, which starts after it, has
+    `/run/wrappers` on its `PATH` (`format-device.sh` calls a bare `umount`),
+    and is wanted by `multi-user.target` (steamos-manager issue 1).
+  - logind ignores the power key: powerbuttond handles it.
+  - The `uaccess` udev rules come from Valve's `steam-jupiter`.
+  - UPower's critical action is `Ignore`: vpower and the Steam UI shut down
+    below 0.5% charge, with a 10-second margin for Steam to close.
+  - The polkit rule lets Steam change system network configs
+    (`org.freedesktop.NetworkManager.settings.modify.system`), which would
+    otherwise need the `networkmanager` group, so Wi-Fi works from the
+    Steam UI.
+  - `nice -8` is allowed for Proton (`15-proton-nice.conf`).
+  - `STEAM_ALLOW_DRIVE_ADOPT=0` and `STEAM_ALLOW_DRIVE_UNMOUNT=1`: adopting a
+    drive is not supported, and neither is ejecting.
+- `steamos-parity.nix`
+  - The cmdline is `grub-steamos` from `jupiter-hw-support`. Valve's notes:
+    `amdgpu.lockup_timeout` sets the GPU reset timeout per ring (GFX 5 s,
+    compute 10 s, SDMA 10 s, video 5 s); `ttm.pages_min` is 8 GB in 4 KiB
+    pages, the minimum for decent gaming; `amdgpu.sched_hw_submission=4`
+    avoids bubbles of idle work and is the most RDNA2 and RDNA3 both take.
+    `fbcon=rotate:1` is Steam Deck only and `fbcon=vc:4-6` is left out.
+  - The sysctls come from `steamos-customizations-jupiter`.
+    `tcp_fin_timeout=5` lets games that are killed and restarted quickly
+    reuse their TCP ports. `vm.max_map_count` is `MAX_INT` minus the ELF core
+    margin, at priority 999 so any other setting wins.
+  - earlyoom and zram match Holo's `holo-earlyoom` and `holo-zram-swap`; the
+    BlueZ settings match SteamOS's `bluez` package, and `KernelExperimental`
+    enables LL privacy and offload codecs.
+- `amd-gpu.nix`: firmware is needed in stage 1 for early KMS.
+- `decky.nix`: Decky Loader has to run as root (since 2023); it setuids to
+  `decky` to run plugins.
+
+#### Local changes
+
+Differences from upstream `20fc34c`, from comparing a live SteamOS 3.9.7
+install (Holo, `jupiter-hw-support` 3.9.20261028.1):
+
+| File | Change | Why |
+|---|---|---|
+| `steamos-parity.nix` | `amdgpu.dcdebugmask` `0x20000` → `0x60000` | SteamOS's `/etc/default/grub-steamos` now sets `0x60000`. The added `0x40000` bit turns off the custom backlight brightness curve, which left only 97% of the brightness range usable. |
+| `steamos-parity.nix` | `kernel.sched_cfs_bandwidth_slice_u` → `…_us` | Upstream typo: the key does not exist, so SteamOS's 3000 µs slice was never applied. |
+| `steamos-parity.nix` | drop `sched_latency_ns`, `sched_min_granularity_ns`, `sched_wakeup_granularity_ns`, `sched_migration_cost_ns`, `sched_nr_migrate` | None of them exists under EEVDF (kernel ≥ 6.6), and SteamOS's `20-sched.conf` does not set them. `systemd-sysctl` only logged a failure for each. |
+| `steamos-parity.nix` | add `net.ipv4.tcp_mtu_probing = 1` | SteamOS `20-mtu-probing.conf`. |
+| `steamos-parity.nix` | THP `enabled=always`, `defrag=madvise`, `shmem_enabled=advise`, MGLRU on (tmpfiles) | The values SteamOS runs with. Set at runtime so they hold whatever the kernel config defaults are. |
+| `steamos-parity.nix` | `options btusb reset=1` | Shipped by SteamOS's `bluez` package (`bluetooth-usb.conf`). |
+| `game-mode.nix` | `services.scx` → a hand-written `systemd.services.scx` plus `pkgs.scx.rustscheds` in `environment.systemPackages` | nixpkgs of 2026-12-01 removed the `services.scx` module (it points at `services.scx-loader`, a different daemon). The unit copies what the old module generated — same `ExecStart` with `SCX_SCHEDULER_OVERRIDE`/`SCX_FLAGS_OVERRIDE`, same `sched_ext` condition and start limits — and keeps `wantedBy` empty, so `lavd` stays installed but not started. Upstream made the same move after `20fc34c`. |
+
+Not carried over from SteamOS, on purpose:
+
+- `kernel.pid_max = 4194304`: NixOS already sets the same value.
+- inotify limits: SteamOS has `max_user_instances = 1024`, and NixOS's own
+  default is a higher 524288.
+- `fbcon=vc:4-6`, `fsck.mode=auto` and `fsck.repair=preen` on the cmdline: they
+  belong to Holo's VT layout and its dracut initrd, and NixOS does fsck itself.
+
+#### Updating from upstream
+
+Upstream changes do not arrive on their own. To take a newer Jovian-NixOS
+commit, diff `20fc34c..<new>` for `modules/steam`, `modules/steamos`,
+`modules/hardware/amd`, `modules/decky-loader.nix` and `pkgs/`, and apply by
+hand: module changes go into the files above with this device's values,
+package changes into `pkgs/`. Keep the local changes, then bump the commit here
+and in the package READMEs. From `c627ed9` on, upstream asserts NixOS
+`>= 27.05`, which this repo's nixpkgs already is.
 
 ### Desktop apps, browser and herdr
 

@@ -400,7 +400,6 @@
             nixpkgs.hostPlatform = "x86_64-linux";
             imports = [
               ./hosts/workstation/legion-go-s
-              ./hosts/workstation/legion-go-s/jovian/modules
               home-manager.nixosModules.home-manager
               {
                 home-manager = {

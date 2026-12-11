@@ -8,7 +8,7 @@ One directory per machine.
 | `vps/digitalocean/` | DigitalOcean VPS |
 | `workstation/vivobook/` | NixOS laptop (Asus) |
 | `workstation/pc/` | NixOS desktop — hardware config still a placeholder |
-| `workstation/legion-go-s/` | Lenovo Legion Go S — NixOS + its own copy of the Jovian parts it uses; standalone home-manager while it still runs SteamOS |
+| `workstation/legion-go-s/` | Lenovo Legion Go S — NixOS with Steam Game Mode; standalone home-manager while it still runs SteamOS |
 | `android/phone/` | nix-on-droid module shared by `honor`, `poco-m4-pro` and `redmi-note-10-pro` |
 | `android/honor/` | nix-on-droid on HONOR X9c |
 
