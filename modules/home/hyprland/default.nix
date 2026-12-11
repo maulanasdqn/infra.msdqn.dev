@@ -2,6 +2,7 @@
   lib,
   pkgs,
   username,
+  enableTilingWM ? false,
   ...
 }:
 {
@@ -12,7 +13,7 @@
     ./hypridle.nix
   ];
 
-  home-manager.users.${username} = {
+  home-manager.users.${username} = lib.mkIf enableTilingWM {
     wayland.windowManager.hyprland = {
       enable = true;
       xwayland.enable = true;

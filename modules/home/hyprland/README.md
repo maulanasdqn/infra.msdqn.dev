@@ -8,6 +8,16 @@ Wayland compositor config for the Linux workstations.
 | `theme.nix` | Colours and wallpaper |
 | `hypridle.nix` | Idle behaviour |
 
+## Only with `enableTilingWM`
+
+`modules/home/nixos.nix` imports this directory on every workstation, so each
+file wraps its `home-manager.users.${username}` block in
+`lib.mkIf enableTilingWM`. An import list cannot test the flag: it reaches the
+modules through `_module.args`, and using it in `imports` recurses forever.
+Without the gate a KDE host would get the Hyprland config, eww and wofi, and
+`theme.nix`'s GTK theme, `GTK_THEME` and Qt-follows-GTK settings would override
+Plasma's own.
+
 ## Caffeine toggle
 
 `hypridle` is the only thing driving auto-lock, DPMS-off and suspend, so

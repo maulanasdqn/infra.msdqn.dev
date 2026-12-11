@@ -153,6 +153,26 @@ only consumers were fluent-bit and the wazuh agent, both removed. See
 
 ## workstation.nix
 
+### Desktop: `enableTilingWM`
+
+Everything Hyprland-specific is gated on `enableTilingWM`: ReGreet on greetd
+with its session-path override, the Hyprland session as default, the portal
+setup (Hyprland and GTK portals, `hyprland` then `gtk` as the default
+backends), hyprlock with its fingerprint PAM entry, swayosd's udev rules, and
+the session tools (Nautilus and the GNOME polkit agent, which the Hyprland
+config launches, plus swaybg, swayosd, mako and the rest). With it off the
+profile brings no desktop and the host chooses one; `vivobook` runs KDE
+Plasma.
+
+The portal config in particular must not reach a Plasma host: a
+`portals.conf` under `/etc/xdg` is read before Plasma's own
+`kde-portals.conf`, so it would route Plasma's file dialogs and screen sharing
+to the GTK portal.
+
+Moving Nautilus and the polkit agent into the gated list only reordered
+`pc`'s `system-path`. `nix-diff` showed it as the only changed derivation, and
+it was identical with list order ignored.
+
 ### Tailscale SSH
 
 `services.tailscale` is on, with `openFirewall = true` (41641/udp) and

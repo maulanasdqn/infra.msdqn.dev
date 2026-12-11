@@ -112,8 +112,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 | Component | Description |
 |-----------|-------------|
-| **GNOME** | Desktop environment (default) |
-| **Hyprland** | Wayland compositor (optional) |
+| **KDE Plasma** | Desktop environment on `vivobook` (Plasma 6, SDDM on Wayland) |
+| **Hyprland** | Wayland compositor on `pc` (`enableTilingWM`) |
 | **Waybar** | Status bar (optional) |
 | **Wofi** | Application launcher (optional) |
 | **PipeWire** | Audio |
@@ -349,7 +349,7 @@ Edit `config.nix` to customize your setup:
   # Workstation (NixOS) — Asus Vivobook laptop
   workstationVivobookUsername = "your-username";
   workstationVivobookHostname = "vivobook";
-  workstationVivobookEnableTilingWM = true;  # hyprland, waybar, wofi
+  workstationVivobookEnableTilingWM = false;  # true adds hyprland, waybar, wofi
 
   # Workstation (NixOS) — desktop PC
   workstationPcUsername = "your-username";
@@ -389,7 +389,7 @@ Edit `config.nix` to customize your setup:
 | `darwinHostname` | macOS | Machine hostname |
 | `workstationVivobookUsername` | Workstation | Vivobook laptop username |
 | `workstationVivobookHostname` | Workstation | Vivobook hostname |
-| `workstationVivobookEnableTilingWM` | Workstation | Enable hyprland/waybar/wofi |
+| `workstationVivobookEnableTilingWM` | Workstation | Add hyprland/waybar/wofi (off: the laptop runs KDE Plasma) |
 | `workstationPcUsername` | Workstation | Desktop PC username |
 | `workstationPcHostname` | Workstation | Desktop PC hostname |
 | `workstationPcEnableTilingWM` | Workstation | Enable hyprland/waybar/wofi |

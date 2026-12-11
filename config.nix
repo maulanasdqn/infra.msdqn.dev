@@ -4,7 +4,7 @@
 
   workstationVivobookUsername = "your-username";
   workstationVivobookHostname = "vivobook";
-  workstationVivobookEnableTilingWM = true;
+  workstationVivobookEnableTilingWM = false;
 
   workstationPcUsername = "your-username";
   workstationPcHostname = "pc";

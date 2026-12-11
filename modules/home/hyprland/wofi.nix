@@ -1,10 +1,12 @@
 {
+  lib,
   pkgs,
   username,
+  enableTilingWM ? false,
   ...
 }:
 {
-  home-manager.users.${username} = {
+  home-manager.users.${username} = lib.mkIf enableTilingWM {
     programs.wofi = {
       enable = true;
 

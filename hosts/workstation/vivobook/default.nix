@@ -18,18 +18,16 @@
 
   system.stateVersion = lib.mkForce "27.05";
 
-  services.desktopManager.gnome.enable = true;
-  services.displayManager.gdm.enable = true;
-  services.displayManager.defaultSession = lib.mkForce "gnome";
-  services.displayManager.regreet.enable = lib.mkForce false;
-  services.greetd.enable = lib.mkForce false;
+  services.desktopManager.plasma6.enable = true;
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+  };
+  services.displayManager.defaultSession = "plasma";
 
   security.pam.services.login.fprintAuth = lib.mkForce false;
 
-  programs.hyprland.enable = lib.mkForce false;
-
   environment.systemPackages = with pkgs; [
-    gnomeExtensions.caffeine
     rpi-imager
     minicom
     picocom
@@ -44,13 +42,6 @@
     usbutils
     screen
   ];
-
-  home-manager.users.${username}.dconf.settings = {
-    "org/gnome/shell" = {
-      disable-user-extensions = false;
-      enabled-extensions = [ "caffeine@patapon.info" ];
-    };
-  };
 
   services.udev.extraRules = ''
     SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", MODE="0666"

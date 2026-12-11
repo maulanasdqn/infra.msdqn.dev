@@ -6,7 +6,7 @@ was `skylalaptop` while it ran Windows.
 
 | File | What |
 |---|---|
-| `default.nix` | Host config: GNOME, embedded dev tooling, the Mac app set |
+| `default.nix` | Host config: KDE Plasma, embedded dev tooling, the Mac app set |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
 | `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
@@ -20,37 +20,23 @@ holding Fn; Fn is then needed for F1–F12.
 `0` to make the printed media functions primary instead. Runtime toggle is
 **Fn+Esc**.
 
-## GNOME extensions
+## KDE Plasma, nothing else
 
-This is the only GNOME host in the repo — everything else runs Hyprland, so
-`programs.hyprland.enable` is forced off here and the desktop config lives in
-this file rather than in a shared module.
+The desktop is Plasma 6 alone, like the Legion Go S's desktop mode: SDDM on
+Wayland logs into the `plasma` session. There is no GNOME and no Hyprland.
+Before the 2026-12-11 reinstall this config used GNOME with GDM.
 
-Caffeine (`caffeine@patapon.info`) keeps the screen awake on demand from a
-panel toggle. A GNOME extension needs **two** things and neither implies the
-other:
+Hyprland is off through `workstationVivobookEnableTilingWM = false` in
+`config.local.nix`, not by forcing options here. That flag removes the whole
+tiling stack from `profiles/workstation.nix` (greetd/ReGreet, the Hyprland and
+GTK portal config, hyprlock and its PAM entry, the Sway/Hypr tools, Nautilus
+and the GNOME polkit agent) and from the home-manager modules in
+`modules/home/hyprland/`, whose GTK and Qt theme settings would otherwise
+override Plasma's own. Plasma brings its own file manager (Dolphin), polkit
+agent, portals and lock screen.
 
-- the package in `environment.systemPackages`, which puts it under
-  `/run/current-system/sw/share/gnome-shell/extensions/` where gnome-shell
-  looks for it;
-- its UUID listed in `org/gnome/shell` `enabled-extensions` via dconf, which is
-  what actually switches it on.
-
-`disable-user-extensions = false` is set alongside it because that single key
-mutes every extension at once regardless of the enabled list, and GNOME flips
-it itself after a shell crash.
-
-Adding another extension means appending its UUID to the same
-`enabled-extensions` list — declaring a second `org/gnome/shell` block would
-clash rather than merge. Read the UUID off the package instead of guessing it:
-
-```sh
-nix eval --raw ".#nixosConfigurations.vivobook.pkgs.gnomeExtensions.<name>.extensionUuid"
-```
-
-Extensions are pinned to the GNOME release in nixpkgs (currently gnome-shell
-50), so a version an extension does not support yet makes it silently fail to
-load rather than error at build time.
+GNOME's Caffeine extension has no replacement package: Plasma's Power and
+Battery applet has a built-in switch to block sleep and screen locking.
 
 ## Do not re-add the ACPI OSI override
 

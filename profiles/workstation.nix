@@ -41,7 +41,7 @@
     };
   };
 
-  services.displayManager.regreet = {
+  services.displayManager.regreet = lib.mkIf enableTilingWM {
     enable = true;
 
     theme = {
@@ -99,10 +99,12 @@
     user = username;
   };
 
-  systemd.services.greetd.environment.XDG_DATA_DIRS = lib.concatStringsSep ":" [
-    "${config.services.displayManager.sessionData.desktops}/share"
-    "/run/current-system/sw/share"
-  ];
+  systemd.services.greetd.environment.XDG_DATA_DIRS = lib.mkIf enableTilingWM (
+    lib.concatStringsSep ":" [
+      "${config.services.displayManager.sessionData.desktops}/share"
+      "/run/current-system/sw/share"
+    ]
+  );
 
   services.displayManager.defaultSession = lib.mkIf enableTilingWM "hyprland";
 
@@ -111,16 +113,12 @@
     xwayland.enable = true;
   };
 
-  xdg.portal = {
+  xdg.portal = lib.mkIf enableTilingWM {
     enable = true;
-    extraPortals =
-      with pkgs;
-      [
-        xdg-desktop-portal-gtk
-      ]
-      ++ lib.optionals enableTilingWM [
-        xdg-desktop-portal-hyprland
-      ];
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+      xdg-desktop-portal-hyprland
+    ];
     config = {
       common = {
         default = [
@@ -320,12 +318,14 @@
 
   services.fprintd.enable = true;
 
-  programs.hyprlock.enable = true;
+  programs.hyprlock.enable = enableTilingWM;
 
   security.pam.services = {
     sudo.fprintAuth = true;
-    hyprlock.fprintAuth = true;
     login.fprintAuth = true;
+  }
+  // lib.optionalAttrs enableTilingWM {
+    hyprlock.fprintAuth = true;
   };
 
   systemd.packages = [ pkgs.pritunl-client ];
@@ -344,9 +344,7 @@
       gcc
       gnumake
       cmake
-      nautilus
       libnotify
-      polkit_gnome
       pritunl-client
       wireguard-tools
       (writeShellScriptBin "fix-touchpad" ''
@@ -366,6 +364,8 @@
       '')
     ]
     ++ lib.optionals enableTilingWM [
+      nautilus
+      polkit_gnome
       swaybg
       swayosd
       brightnessctl

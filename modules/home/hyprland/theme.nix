@@ -1,6 +1,8 @@
 {
+  lib,
   pkgs,
   username,
+  enableTilingWM ? false,
   ...
 }:
 let
@@ -11,7 +13,7 @@ let
   };
 in
 {
-  home-manager.users.${username} = {
+  home-manager.users.${username} = lib.mkIf enableTilingWM {
     gtk = {
       enable = true;
 
