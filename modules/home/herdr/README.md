@@ -25,8 +25,11 @@ The SSH target resolves through the tailnet aliases in `../ssh`.
 ## Desktop app
 
 On Linux the desktop app and `herdr-core` come from `pkgs/herdr-app`, a
-package of the upstream release tarball. The Legion Go S installs it from its
-`home.nix`. On macOS:
+package of the upstream release tarball. The NixOS workstations (`vivobook`,
+`pc`) get it from `../packages/nixos.nix`, and `../nixos.nix` imports this
+module for the CLI, the same pair the Macs get. The Legion Go S installs both
+from its `home.nix` instead, because that file is also its standalone SteamOS
+home config. On macOS:
 
 The native macOS app (`Herdr.app`) is not in nixpkgs. It comes from the Homebrew
 cask `herdr-app`, declared in `../../darwin/homebrew/default.nix`. The cask

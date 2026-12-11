@@ -16,6 +16,7 @@ single-user home-manager config, without dragging in anything desktop-specific.
 | `neovim/` | Editor + LSP; heaviest use of the split |
 | `zsh/`, `starship/` | Wrapper + reusable pair |
 | `packages/` | `cli.nix` shared with mobile, `nixos.nix` GUI-only |
+| `herdr/` | Wrapper + reusable pair; on the Macs and the NixOS workstations |
 | `hyprland/` | Linux desktop, only where `enableTilingWM` is on |
 | `ssh/`, `git/`, `docker/` | Small, self-contained |
 

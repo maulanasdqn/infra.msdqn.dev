@@ -12,6 +12,7 @@
 
       packages = with pkgs; [
         (callPackage ../../../pkgs/helium-browser { })
+        (callPackage ../../../pkgs/herdr-app { })
         slack
         discord
       ];

@@ -58,6 +58,11 @@ Docker and the Android SDK (with the emulator), so the module adds only the
 dev tools and the Homebrew equivalents. Rust stays nixpkgs' toolchain from
 `cli.nix` rather than `rustup`; see `../../../modules/nixos/README.md`.
 
+Herdr (the CLI and the desktop app with `herdr-core`) is not in that module,
+because the Legion Go S already installs it from its `home.nix`. Every NixOS
+workstation gets it from `modules/home/nixos.nix`; see
+`../../../modules/home/herdr/README.md`.
+
 ## History: Windows, then a fresh install
 
 The machine ran this config, with a Gentoo dual-boot on `nvme0n1p4`, until

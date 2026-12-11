@@ -14,6 +14,7 @@
     ./neovim
     ./tmux
     ./ssh
+    ./herdr
     ./hyprland
   ];
 

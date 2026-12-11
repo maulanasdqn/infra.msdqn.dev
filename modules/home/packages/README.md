@@ -13,7 +13,8 @@ Keep it free of anything that needs a display server or compiles heavy native
 code — see `../neovim/README.md` for why mobile is sensitive to that.
 
 `nixos.nix` is workstation-specific and pulls in the shared CLI set alongside
-the desktop applications.
+the desktop applications: Helium, the Herdr desktop app
+(`../../../pkgs/herdr-app`, see `../herdr`), Slack and Discord.
 
 ## `dev.nix`
 

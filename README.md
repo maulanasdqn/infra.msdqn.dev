@@ -114,6 +114,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 |-----------|-------------|
 | **KDE Plasma** | Desktop environment on `vivobook` (Plasma 6, SDDM on Wayland) |
 | **Hyprland** | Wayland compositor on `pc` (`enableTilingWM`) |
+| **Herdr** | Agent multiplexer: CLI from nixpkgs, desktop app from `pkgs/herdr-app` |
 | **Waybar** | Status bar (optional) |
 | **Wofi** | Application launcher (optional) |
 | **PipeWire** | Audio |
