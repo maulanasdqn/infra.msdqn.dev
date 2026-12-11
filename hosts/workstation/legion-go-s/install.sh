@@ -2,7 +2,7 @@
 set -euo pipefail
 
 disk=/dev/disk/by-id/nvme-SKHynix_HFS512GEM4X182N_5DD7N576114108U5V
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+repo=$(cd "$(dirname "$0")/../../.." && pwd)
 host=legion-go-s
 
 export NIX_CONFIG="experimental-features = nix-command flakes"

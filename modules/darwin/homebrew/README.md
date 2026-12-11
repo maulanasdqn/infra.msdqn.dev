@@ -55,7 +55,7 @@ The `android-ndk` cask (NDK r30, 3.1 GB on the Mac mini) is left out too.
 `modules/nixos/mac-apps.nix` installs the nixpkgs equivalent of every formula
 and cask here that has one, on the Legion Go S and the Vivobook. When adding a
 package here, add its nixpkgs counterpart there too, or note in
-`hosts/legion-go-s/README.md` why there is none.
+`hosts/workstation/legion-go-s/README.md` why there is none.
 
 ## `homebrew.taps` must mirror `nix-homebrew.taps`
 

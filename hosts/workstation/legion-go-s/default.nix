@@ -9,7 +9,7 @@
     ./hardware.nix
     ./disk-config.nix
     ./apps.nix
-    ../../profiles/base.nix
+    ../../../profiles/base.nix
   ];
 
   networking.hostName = "legion-go-s";

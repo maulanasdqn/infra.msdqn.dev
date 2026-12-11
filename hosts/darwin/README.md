@@ -16,7 +16,7 @@ management, system-wide PostgreSQL and Homebrew `cleanup = "zap"`. See
 `../../modules/darwin/README.md`.
 
 The Legion Go S installs the same apps from nixpkgs; see
-`../legion-go-s/README.md`.
+`../workstation/legion-go-s/README.md`.
 
 ## Apps outside Homebrew
 

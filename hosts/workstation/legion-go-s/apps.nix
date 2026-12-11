@@ -5,8 +5,8 @@
 }:
 {
   imports = [
-    ../../modules/nixos/mac-apps.nix
-    ../../modules/darwin/android.nix
+    ../../../modules/nixos/mac-apps.nix
+    ../../../modules/darwin/android.nix
   ];
 
   fonts.packages = with pkgs; [

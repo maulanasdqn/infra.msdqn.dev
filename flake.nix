@@ -399,7 +399,7 @@
           legion-go-s = {
             nixpkgs.hostPlatform = "x86_64-linux";
             imports = [
-              ./hosts/legion-go-s
+              ./hosts/workstation/legion-go-s
               ./vendor/jovian/modules
               home-manager.nixosModules.home-manager
               {
@@ -535,7 +535,7 @@
             inherit claude-code nixvim;
             enableLaravel = false;
           };
-          modules = [ ./hosts/legion-go-s/steamos.nix ];
+          modules = [ ./hosts/workstation/legion-go-s/steamos.nix ];
         };
       };
 

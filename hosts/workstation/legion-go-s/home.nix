@@ -6,10 +6,10 @@
 
 {
   imports = [
-    ../../modules/home/zsh/hm.nix
-    ../../modules/home/starship/hm.nix
-    ../../modules/home/neovim/hm.nix
-    ../../modules/home/herdr/hm.nix
+    ../../../modules/home/zsh/hm.nix
+    ../../../modules/home/starship/hm.nix
+    ../../../modules/home/neovim/hm.nix
+    ../../../modules/home/herdr/hm.nix
   ];
 
   home = {
@@ -23,8 +23,8 @@
       wl-clipboard
       xclip
 
-      (callPackage ../../pkgs/helium-browser { })
-      (callPackage ../../pkgs/herdr-app { })
+      (callPackage ../../../pkgs/helium-browser { })
+      (callPackage ../../../pkgs/herdr-app { })
 
       eza
       bat

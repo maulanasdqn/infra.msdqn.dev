@@ -8,9 +8,9 @@ One directory per machine.
 | `vps/digitalocean/` | DigitalOcean VPS |
 | `workstation/vivobook/` | NixOS laptop (Asus) |
 | `workstation/pc/` | NixOS desktop — hardware config still a placeholder |
+| `workstation/legion-go-s/` | Lenovo Legion Go S — NixOS + vendored Jovian; standalone home-manager while it still runs SteamOS |
 | `android/phone/` | nix-on-droid module shared by `honor`, `poco-m4-pro` and `redmi-note-10-pro` |
 | `android/honor/` | nix-on-droid on HONOR X9c |
-| `legion-go-s/` | Lenovo Legion Go S — NixOS + vendored Jovian; standalone home-manager while it still runs SteamOS |
 
 Darwin hosts are instantiated in `flake.nix` from the host modules in
 `darwin/`; all three Macs share one config. See `darwin/README.md`.

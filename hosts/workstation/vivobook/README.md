@@ -110,6 +110,6 @@ sudo infra.msdqn.dev/hosts/workstation/vivobook/install.sh
 ```
 
 or `sudo passwd` and drive it over SSH from another machine as described in
-`../../legion-go-s/README.md` ("Remote install from another machine"), with
+`../legion-go-s/README.md` ("Remote install from another machine"), with
 this host's script path. After the first boot:
 `sudo tailscale up --ssh --hostname=vivobook --operator=ms`.

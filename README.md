@@ -14,6 +14,7 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 ├── hosts/
 │   ├── workstation/                # NixOS workstation configs
 │   │   ├── vivobook/               # Asus Vivobook laptop
+│   │   ├── legion-go-s/            # Lenovo Legion Go S (NixOS + Jovian / SteamOS home-manager)
 │   │   └── pc/                     # Desktop PC
 │   └── vps/                        # VPS configurations (nixos-anywhere)
 │       ├── hostinger/              # Hostinger VPS (static IP, BIOS)
@@ -29,7 +30,6 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │       │       ├── roundcube.nix
 │       │       └── minio.nix
 │       └── digitalocean/           # DigitalOcean Droplet (DHCP, hybrid boot)
-│   └── legion-go-s/                # Lenovo Legion Go S (NixOS + Jovian / SteamOS home-manager)
 ├── vendor/
 │   └── jovian/                     # Jovian-NixOS, vendored and owned (Steam Game Mode, neptune kernel)
 ├── profiles/
@@ -135,7 +135,7 @@ the hardware: it works the same as SteamOS.
 | **Emulation** | EmuDeck, Steam ROM Manager and AppImages on the SD card |
 
 Details, the SteamOS parity table and the install steps:
-[`hosts/legion-go-s/README.md`](hosts/legion-go-s/README.md).
+[`hosts/workstation/legion-go-s/README.md`](hosts/workstation/legion-go-s/README.md).
 
 ## Installation
 
@@ -178,7 +178,7 @@ sudo nixos-rebuild switch --flake .#pc
 
 ### Handheld (Legion Go S)
 
-First install: boot the NixOS installer and run `hosts/legion-go-s/install.sh`
+First install: boot the NixOS installer and run `hosts/workstation/legion-go-s/install.sh`
 (it wipes the NVMe; see the host README). After that:
 
 ```bash

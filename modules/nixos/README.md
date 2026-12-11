@@ -13,9 +13,9 @@ Shared modules for the NixOS hosts (workstations and VPS).
 Gives a NixOS host the apps every Mac has: `../home/packages/dev.nix` for the
 user, `glab` and `clan-cli`, the Pritunl client with its root daemon, and the
 nixpkgs equivalent of each Homebrew formula and cask in
-`../darwin/homebrew`. Imported by `hosts/legion-go-s/apps.nix` and
+`../darwin/homebrew`. Imported by `hosts/workstation/legion-go-s/apps.nix` and
 `hosts/workstation/vivobook`. The mapping from Homebrew names, and what has
-no Linux equivalent, is in `hosts/legion-go-s/README.md`.
+no Linux equivalent, is in `hosts/workstation/legion-go-s/README.md`.
 
 It leaves fonts, nix-ld, Docker and the Android SDK to the host:
 `profiles/workstation.nix` already brings all four on the workstations, with

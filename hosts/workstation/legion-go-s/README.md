@@ -337,7 +337,7 @@ the machine was installed fresh on 26.11.
 
    ```sh
    git clone https://github.com/maulanasdqn/infra.msdqn.dev
-   sudo infra.msdqn.dev/hosts/legion-go-s/install.sh
+   sudo infra.msdqn.dev/hosts/workstation/legion-go-s/install.sh
    ```
 
    Expect 4.2 GiB of downloads and about an hour of compiling (the kernel,
@@ -364,7 +364,7 @@ any other machine instead:
 
    ```sh
    ssh root@<address> 'git clone https://github.com/maulanasdqn/infra.msdqn.dev /root/infra'
-   ssh root@<address> 'systemd-run --unit legion-install -E INSTALL_CONFIRM=ERASE -E HOME=/root -E PATH=/run/wrappers/bin:/run/current-system/sw/bin /root/infra/hosts/legion-go-s/install.sh'
+   ssh root@<address> 'systemd-run --unit legion-install -E INSTALL_CONFIRM=ERASE -E HOME=/root -E PATH=/run/wrappers/bin:/run/current-system/sw/bin /root/infra/hosts/workstation/legion-go-s/install.sh'
    ssh root@<address> 'journalctl -fu legion-install'
    ```
 

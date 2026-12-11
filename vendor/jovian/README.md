@@ -11,7 +11,7 @@ so every line is ours to change.
 |---|---|
 | Upstream commit | `20fc34cc1c52074b5b04d5755317c8b4dd6703bb` (2026-10-22) |
 | Licence | MIT — `COPYING` must stay alongside the code |
-| Used by | `hosts/legion-go-s` |
+| Used by | `hosts/workstation/legion-go-s` |
 
 ## Why this commit
 
