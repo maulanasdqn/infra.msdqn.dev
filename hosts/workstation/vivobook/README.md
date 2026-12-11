@@ -6,7 +6,7 @@ was `skylalaptop` while it ran Windows.
 
 | File | What |
 |---|---|
-| `default.nix` | Host config: KDE Plasma |
+| `default.nix` | Host config: KDE Plasma, never sleeps |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
 | `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
@@ -35,8 +35,34 @@ and the GNOME polkit agent) and from the home-manager modules in
 override Plasma's own. Plasma brings its own file manager (Dolphin), polkit
 agent, portals and lock screen.
 
-GNOME's Caffeine extension has no replacement package: Plasma's Power and
-Battery applet has a built-in switch to block sleep and screen locking.
+GNOME's Caffeine extension has no replacement package, and needs none: the
+machine never sleeps (below).
+
+## Never sleeps
+
+Like the Mac mini, the laptop stays reachable for Herdr and Tailscale SSH at
+all times. Suspend, hibernate, hybrid sleep and suspend-then-hibernate are
+disallowed in `systemd-sleep` (`systemd.sleep.settings.Sleep`), so nothing can
+put it to sleep: not the lid, not the power key, not Plasma's idle timer.
+
+Locking and blanking still work. Closing the lid or pressing the power key
+locks the session: logind's `HandleLidSwitch`, `HandleLidSwitchExternalPower`
+and `HandlePowerKey` are `lock` (the workstation profile's `hibernate` is
+overridden), and so are Plasma's own `LidAction` and `PowerButtonAction`
+(`32`) in `/etc/xdg/powerdevilrc`, which apply while Plasma holds logind's
+lid and power-key inhibitors. Plasma's `AutoSuspendAction` is `0` (do
+nothing) on AC, battery and low battery; it still turns the screen off when
+idle. `/etc/xdg/powerdevilrc` holds system defaults only: a change in System
+Settings → Power Management goes to `~/.config/powerdevilrc`, which wins.
+
+At critical battery UPower and Plasma power off (`criticalPowerAction =
+"PowerOff"`, `BatteryCriticalAction=8`) instead of the hybrid sleep or
+hibernate they would try by default, which is now refused.
+
+Herdr and Tailscale do not depend on the desktop session. `tailscaled` is a
+system service. `herdr-core serve` runs as a transient user unit
+(`hc-serve-*.service`) under `user@1000.service`, and `ms` lingers, so a lock,
+a logout or the screen turning off leaves both running.
 
 ## Do not re-add the ACPI OSI override
 

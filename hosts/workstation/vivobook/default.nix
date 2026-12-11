@@ -26,4 +26,39 @@
 
   security.pam.services.login.fprintAuth = lib.mkForce false;
 
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = "no";
+    AllowHibernation = "no";
+    AllowHybridSleep = "no";
+    AllowSuspendThenHibernate = "no";
+  };
+
+  services.logind.settings.Login = {
+    HandleLidSwitch = lib.mkForce "lock";
+    HandleLidSwitchExternalPower = lib.mkForce "lock";
+    HandlePowerKey = lib.mkForce "lock";
+    IdleAction = "ignore";
+  };
+
+  services.upower.criticalPowerAction = "PowerOff";
+
+  environment.etc."xdg/powerdevilrc".text = ''
+    [AC][SuspendAndShutdown]
+    AutoSuspendAction=0
+    LidAction=32
+    PowerButtonAction=32
+
+    [Battery][SuspendAndShutdown]
+    AutoSuspendAction=0
+    LidAction=32
+    PowerButtonAction=32
+
+    [LowBattery][SuspendAndShutdown]
+    AutoSuspendAction=0
+    LidAction=32
+    PowerButtonAction=32
+
+    [BatteryManagement]
+    BatteryCriticalAction=8
+  '';
 }
