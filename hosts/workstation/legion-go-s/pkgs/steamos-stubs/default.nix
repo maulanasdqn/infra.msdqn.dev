@@ -1,6 +1,6 @@
 { stdenv }:
 stdenv.mkDerivation {
-  name = "jovian-stubs";
+  name = "steamos-stubs";
 
   buildCommand = ''
     install -D -m 755 ${./holo-factory-reset-config} $out/bin/holo-factory-reset-config

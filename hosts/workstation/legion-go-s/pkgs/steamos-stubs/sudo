@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
->&2 printf "[JOVIAN] %s: stub called with: %s\n" "${0##*/}" "$(printf "%q " "$@")"
+>&2 printf "[steamos-stubs] %s: stub called with: %s\n" "${0##*/}" "$(printf "%q " "$@")"
 
 declare -a final
 
@@ -15,6 +15,6 @@ for value in "$@"; do
     fi
 done
 
->&2 printf "[JOVIAN] %s: parsed command: %s\n" "${0##*/}" "$(printf "%q " "${final[@]}")"
+>&2 printf "[steamos-stubs] %s: parsed command: %s\n" "${0##*/}" "$(printf "%q " "${final[@]}")"
 
 exec "${final[@]}"

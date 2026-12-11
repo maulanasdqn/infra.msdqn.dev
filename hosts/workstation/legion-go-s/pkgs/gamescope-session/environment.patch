@@ -6,7 +6,7 @@ index 1fea3be..b41e819 100755
  	echo >&2 "!! Failed to claim global gamescope stats session"
  fi
  
-+# Jovian NixOS environment overrides hook
++# NixOS environment overrides hook
 +if test -e /etc/xdg/gamescope-session/environment; then
 +       . /etc/xdg/gamescope-session/environment;
 +fi
@@ -22,7 +22,7 @@ index d574495..d205026 100644
  #!/bin/bash
  
 -steamargs=("-steamos3" "-steampal" "-steamdeck" "-gamepadui")
-+# Jovian: remove -steamdeck here so we can set it in the wrapper instead
++# Remove -steamdeck here so it can be set in the wrapper instead
 +steamargs=("-steamos3" "-gamepadui")
  if [[ -x $HOME/devkit-game/devkit-steam ]]; then
  	exec "$HOME"/devkit-game/devkit-steam "${steamargs[@]}"

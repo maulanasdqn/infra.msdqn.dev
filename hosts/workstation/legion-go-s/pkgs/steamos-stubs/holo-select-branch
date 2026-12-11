@@ -1,5 +1,5 @@
 #!/bin/sh
->&2 echo "[JOVIAN] $0: stub called with: $*"
+>&2 echo "[steamos-stubs] $0: stub called with: $*"
 case "$1" in
     "-c")
         # What is our current branch? Pretend to be main

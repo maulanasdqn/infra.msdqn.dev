@@ -193,7 +193,9 @@ nixpkgs of 2026-10-16; the next one (`12c2f35`) moves to newer nixpkgs. Until
    from `/run/jovian/steam-splash.png` to `/run/steam-updater/splash.png`,
    and a polkit rule comment was reworded. `nix-diff` showed only those two
    units, the polkit rules file and the session environment file changing.
-   Package names and sources keep upstream's names; see `pkgs/README.md`.
+4. The packages lost upstream's names as well (`jovian-stubs` became
+   `steamos-stubs`, and so on); see `pkgs/README.md`. Only the credit, the
+   licence and the source URLs still say Jovian.
 
 `gaming.nix` exists for list order. NixOS merges definitions from deeper
 imports first, and the kernel cmdline, the udev rules, the udev, D-Bus and

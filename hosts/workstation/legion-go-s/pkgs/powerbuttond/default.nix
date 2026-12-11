@@ -6,7 +6,7 @@
   pkg-config,
   libevdev,
   udev,
-  jovian-steam-protocol-handler,
+  steam-protocol-handler,
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "powerbuttond";
@@ -20,8 +20,8 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   patches = [
-    (replaceVars ./jovian.patch {
-      handler = jovian-steam-protocol-handler;
+    (replaceVars ./steam-protocol-handler.patch {
+      handler = steam-protocol-handler;
     })
   ];
 

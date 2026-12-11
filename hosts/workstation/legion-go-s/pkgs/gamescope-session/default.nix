@@ -67,7 +67,7 @@ let
       # Make gamescope discover the Steam cursor theme
       export XCURSOR_PATH=${kdePackages.breeze}/share/icons:${steamdeck-hw-theme}/share/icons
 
-      [ -e /etc/jovian/gamescope-session/pre-start ] && . /etc/jovian/gamescope-session/pre-start
+      [ -e /etc/gamescope-session/pre-start ] && . /etc/gamescope-session/pre-start
     ''}";
   };
 

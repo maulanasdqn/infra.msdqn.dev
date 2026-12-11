@@ -1,0 +1,5 @@
+#!/bin/sh
+>&2 echo "[steamos-stubs] $0: stub called with: $*"
+>&2 echo "[steamos-stubs] holo-firmware-update requires elevation, which is currently not available in the sandbox"
+>&2 echo "[steamos-stubs] Please run 'sudo jupiter-biosupdate' or 'fwupdmgr update' from outside Steam if necessary"
+exit 0

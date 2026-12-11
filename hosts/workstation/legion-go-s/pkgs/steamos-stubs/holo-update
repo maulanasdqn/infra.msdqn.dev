@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
->&2 echo "[JOVIAN] $0: stub called with: $*"
+>&2 echo "[steamos-stubs] $0: stub called with: $*"
 # Exit codes according to vendor:
 # 0 - update success
 # 1 - update error

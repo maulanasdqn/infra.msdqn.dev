@@ -16,5 +16,5 @@ index 5bbabfe..ee029e6 100755
  systemctl --user stop graphical-session-pre.target
  logger Gamescope Session Ended - Cleanup Complete
 +
-+# Jovian: clean this up, as some desktop environments (*cough* GNOME *cough*) don't
++# Clean this up, as some desktop environments (*cough* GNOME *cough*) don't
 +systemctl --user unset-environment XDG_DESKTOP_PORTAL_DIR

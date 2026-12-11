@@ -42,7 +42,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 - upstream line 45, at `PINCTRL_AMD = yes;`:
 
-  > Jovian: not a real option?
+  > Upstream: not a real option?
   > CONFIG_I2C_AMD=m;
 
 - upstream line 48, at `PINCTRL_AMD = yes;`:
@@ -51,29 +51,29 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 - upstream line 60, at `SND_SOC_AMD_RENOIR = no;`:
 
-  > Jovian: unused?
+  > Upstream: unused?
   > SND_SOC_AMD_RV_RT5682_MACH = no;
 
 - upstream line 63, at `SND_AMD_ACP_CONFIG = module;`:
 
-  > Jovian: unused?
+  > Upstream: unused?
   > SND_SOC_AMD_RENOIR_MACH = no;
 
 - upstream line 68, at `SND_SOC_AMD_ACP_PCI = no;`:
 
-  > Jovian: unused?
+  > Upstream: unused?
   > SND_SOC_AMD_ACP_PDM = no;
   > SND_SOC_AMD_ACP_I2S = no;
   > SND_SOC_AMD_ACP_PCM = no;
 
 - upstream line 79, at `SND_SOC_SOF = module;`:
 
-  > Jovian: removed in 7.2
+  > Upstream: removed in 7.2
   > SND_SOC_AMD_RPL_ACP6x = no;
 
 - upstream line 85, at `SND_SOC_SOF_IPC4 = yes;`:
 
-  > Jovian: renamed from _INTEL_
+  > Upstream: renamed from _INTEL_
   > https://github.com/Jovian-Experiments/linux/commit/e31b20c2f0c2e561e7b1bf671fe38bd5d83a496f
 
 - upstream line 95, at `HID_STEAM = module;`:
@@ -94,7 +94,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 - upstream line 113, at `HID_LENOVO_GO = module;`:
 
-  > Jovian: renamed
+  > Upstream: renamed
   > LENOVO_LEGOS_HID = module;
 
 - upstream line 125, at `HID_OXP = module;`:
@@ -115,7 +115,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 - upstream line 137, at `ZSWAP_DEFAULT_ON = yes;`:
 
   > Disable some options enabled in ArchLinux 6.1.12-arch1 config
-  > Jovian: we do have Rust, and we can't lie about it
+  > Upstream: we do have Rust, and we can't lie about it
   > HAVE_RUST = no;
 
 - upstream line 141, at `ZSWAP_DEFAULT_ON = yes;`:
@@ -126,7 +126,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 - upstream line 145, at `CFG80211_CERTIFICATION_ONUS = yes;`:
 
   > Build as module to experiment with toggling
-  > Jovian: NixOS pulls it in as y always
+  > Upstream: NixOS pulls it in as y always
   > TCG_TPM = module;
 
 - upstream line 149, at `CFG80211_CERTIFICATION_ONUS = yes;`:
@@ -148,7 +148,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 - upstream line 164, at `MITIGATION_CALL_DEPTH_TRACKING = no;`:
 
   > Disable call depth tracking speculative execution vulnerability mitigation
-  > Jovian: renamed
+  > Upstream: renamed
 
 - upstream line 168, at `JOYSTICK_XBOX_GIP = module;`:
 
@@ -156,7 +156,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 - upstream line 171, at `DRM_PANIC = lib.mkForce no;`:
 
-  > Jovian: removed in 7.2
+  > Upstream: removed in 7.2
   > JOYSTICK_XBOX_GIP_LEDS = yes;
 
 - upstream line 174, at `DRM_PANIC = lib.mkForce no;`:
@@ -173,7 +173,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 - upstream line 188, at `DRM_AMD_DC_SI = lib.mkForce (option no);`:
 
-  > Jovian: fix fallout from the vendor-set options
+  > Upstream: fix fallout from the vendor-set options
 
 - upstream line 209, at `postFetch = ''`:
 

@@ -3,7 +3,7 @@
   fetchFromGitLab,
   replaceVars,
   jupiter-hw-support,
-  jovian-stubs,
+  steamos-stubs,
   steamdeck-firmware,
   jupiter-dock-updater-bin,
   coreutils,
@@ -37,7 +37,7 @@ rustPlatform.buildRustPackage rec {
 
   patches = [
     (replaceVars ./hardcode-paths.patch {
-      stubs = jovian-stubs;
+      stubs = steamos-stubs;
       steamDeckFirmware = steamdeck-firmware;
       jupiterDockUpdaterBin = jupiter-dock-updater-bin;
       hwsupport = jupiter-hw-support;

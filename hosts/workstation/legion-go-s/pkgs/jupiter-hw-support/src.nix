@@ -2,7 +2,7 @@
   stdenv,
   fetchFromGitHub,
   replaceVars,
-  jovian-steam-protocol-handler,
+  steam-protocol-handler,
   systemd,
 }:
 
@@ -19,10 +19,10 @@ stdenv.mkDerivation rec {
 
   patches = [
     (replaceVars ./automount-fix-system-paths.patch {
-      handler = jovian-steam-protocol-handler;
+      handler = steam-protocol-handler;
       systemd = systemd;
     })
-    ./0001-Jovian-Ensure-automounting-works-for-any-UID-1000-us.patch
+    ./0001-Ensure-automounting-works-for-any-UID-1000-user.patch
     ./0001-steamos-automount-Harden-against-missing-run-media.patch
     ./0001-format-device-Harden-against-mountpoint-being-listed.patch
   ];

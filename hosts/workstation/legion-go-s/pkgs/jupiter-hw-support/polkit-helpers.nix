@@ -7,7 +7,7 @@
   dmidecode,
   gawk,
   gnugrep,
-  jovian-stubs,
+  steamos-stubs,
   jupiter-dock-updater-bin,
   jupiter-hw-support,
   libcap,
@@ -28,7 +28,7 @@ let
       gawk
       gnugrep
       "${jupiter-dock-updater-bin}/lib/jupiter-dock-updater"
-      jovian-stubs
+      steamos-stubs
       jupiter-hw-support
       "${jupiter-hw-support}/lib/hwsupport"
       libcap
@@ -38,10 +38,10 @@ let
     ];
     execer = [
       "cannot:${dmidecode}/bin/dmidecode"
-      "cannot:${jovian-stubs}/bin/holo-reboot"
-      "cannot:${jovian-stubs}/bin/holo-factory-reset-config"
-      "cannot:${jovian-stubs}/bin/holo-select-branch"
-      "cannot:${jovian-stubs}/bin/holo-update"
+      "cannot:${steamos-stubs}/bin/holo-reboot"
+      "cannot:${steamos-stubs}/bin/holo-factory-reset-config"
+      "cannot:${steamos-stubs}/bin/holo-select-branch"
+      "cannot:${steamos-stubs}/bin/holo-update"
       "cannot:${jupiter-dock-updater-bin}/lib/jupiter-dock-updater/jupiter-dock-updater.sh"
       "cannot:${jupiter-hw-support}/bin/jupiter-check-support"
       "cannot:${jupiter-hw-support}/lib/hwsupport/format-device.sh"

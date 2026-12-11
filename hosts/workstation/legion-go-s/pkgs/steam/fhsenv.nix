@@ -1,7 +1,7 @@
 {
   writeShellScriptBin,
   dmidecode,
-  jovian-stubs,
+  steamos-stubs,
   holo-session-selection,
   steam-unwrapped,
   steam',
@@ -16,7 +16,7 @@ let
     "runCommand"
     "writeShellScriptBin"
     "dmidecode"
-    "jovian-stubs"
+    "steamos-stubs"
     "holo-session-selection"
     "platformArgs"
     "steam'"
@@ -32,11 +32,11 @@ let
         (if args ? extraPkgs then args.extraPkgs pkgs else [ ])
         ++ [
           dmidecode
-          jovian-stubs
+          steamos-stubs
           holo-session-selection
         ];
       extraProfile = (args.extraProfile or "") + ''
-        export PATH=${jovian-stubs}/bin:$PATH
+        export PATH=${steamos-stubs}/bin:$PATH
       '';
 
       extraBwrapArgs = (args.extraBwrapArgs or [ ]) ++ [

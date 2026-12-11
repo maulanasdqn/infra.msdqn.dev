@@ -256,7 +256,7 @@ in
       (
       set -e
       mkdir -p /run/steam-updater
-      ${steamos.jovian-updater-logo-helper}/bin/jovian-updater-logo-helper --bgrt /run/steam-updater/splash.png
+      ${steamos.steam-updater-logo-helper}/bin/steam-updater-logo-helper --bgrt /run/steam-updater/splash.png
       )
       true
     '';

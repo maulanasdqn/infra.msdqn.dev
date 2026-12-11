@@ -46,7 +46,7 @@ sat on or above; line numbers refer to the upstream file at the pinned commit.
 
 ### `src.nix`
 
-- upstream line 25, at `./0001-Jovian-Ensure-automounting-works-for-any-UID-1000-us.patch`:
+- upstream line 25, at `./0001-Ensure-automounting-works-for-any-UID-1000-user.patch`:
 
   > Remove `deck` username assumption
 

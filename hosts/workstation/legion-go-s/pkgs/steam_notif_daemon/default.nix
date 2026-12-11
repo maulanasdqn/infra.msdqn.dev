@@ -8,7 +8,7 @@
   pkg-config,
   systemd,
   curl,
-  jovian-steam-protocol-handler,
+  steam-protocol-handler,
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "steam_notif_daemon";
@@ -22,8 +22,8 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   patches = [
-    (replaceVars ./jovian.patch {
-      handler = jovian-steam-protocol-handler;
+    (replaceVars ./steam-protocol-handler.patch {
+      handler = steam-protocol-handler;
     })
   ];
 

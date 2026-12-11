@@ -49,8 +49,8 @@ final: prev: {
 
     holo-session-selection = self.callPackage ./holo-session-selection/default.nix { };
 
-    jovian-stubs = self.callPackage ./jovian-stubs { };
-    jovian-steam-protocol-handler = self.callPackage ./jovian-steam-protocol-handler { };
+    steamos-stubs = self.callPackage ./steamos-stubs { };
+    steam-protocol-handler = self.callPackage ./steam-protocol-handler { };
 
     steam-unwrapped = self.callPackage ./steam/unwrapped.nix {
       steam-unwrapped' = prev.steam-unwrapped;
@@ -70,6 +70,6 @@ final: prev: {
       in
       if final.lib.versionOlder prerelease.version stable.version then stable else prerelease;
 
-    jovian-updater-logo-helper = self.callPackage ./jovian-updater-logo-helper { };
+    steam-updater-logo-helper = self.callPackage ./steam-updater-logo-helper { };
   });
 }

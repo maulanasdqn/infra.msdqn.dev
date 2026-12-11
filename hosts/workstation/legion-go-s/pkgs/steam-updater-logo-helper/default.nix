@@ -7,14 +7,14 @@
 }:
 
 writeShellApplication {
-  name = "jovian-updater-logo-helper";
+  name = "steam-updater-logo-helper";
 
   runtimeInputs = [
     drm_info
     imagemagick
   ];
 
-  text = builtins.readFile ./jovian-updater-logo-helper.sh;
+  text = builtins.readFile ./steam-updater-logo-helper.sh;
 
   meta = {
     license = lib.licenses.mit;
