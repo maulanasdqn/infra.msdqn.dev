@@ -558,6 +558,30 @@ config. NixOS: `vivobook` laptop, `pc` desktop.
 VPS: Hostinger and DigitalOcean — `disko` and `sops-nix` come from clan-core
 (DigitalOcean takes only `disko`).
 
+### `system.stateVersion` comes from the config, not clan vars
+
+clan-core turns on its `state-version` generator by default. On a machine's
+first `clan machines update` it writes the stateVersion to
+`vars/per-machine/<machine>/state-version/version/value`, then sets
+`system.stateVersion` from that file with `mkDefault`. Every machine here
+already sets the value in its config, and that always beats `mkDefault`:
+
+- `25.05` in `profiles/base.nix`
+- `26.11` on the Legion
+- `27.05` on the vivobook
+
+So the files decided nothing, and some went stale. A `workstation` entry
+outlived the machine, which was split into `vivobook` and `pc`. The vivobook's
+file still said `25.05` after its reinstall on 27.05.
+
+Each NixOS machine in the `clan` block sets
+`clan.core.settings.state-version.enable = false`. `vars/` was deleted on
+2026-12-12, and all ten systems had the same drvPath before and after. The
+setting goes on each machine and not in `profiles/base.nix`, because `wsl` also
+imports `base.nix` but is not a clan machine, so the option does not exist
+there. The Macs never had a generator. A clan generator added later will create
+`vars/` again, and that is expected.
+
 ### Excluded modules
 
 `rkm-backend` is excluded from the VPS build so no cargo compile runs on the

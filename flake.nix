@@ -229,6 +229,7 @@
         in
         {
           nixpkgs.hostPlatform = "x86_64-linux";
+          clan.core.settings.state-version.enable = false;
           imports = [
             hostModule
             home-manager.nixosModules.home-manager
@@ -358,6 +359,7 @@
 
           hostinger = {
             nixpkgs.hostPlatform = "x86_64-linux";
+            clan.core.settings.state-version.enable = false;
             imports = [
 
               ./hosts/vps/hostinger
@@ -374,6 +376,7 @@
 
           digitalocean = {
             nixpkgs.hostPlatform = "x86_64-linux";
+            clan.core.settings.state-version.enable = false;
             imports = [
 
               ./hosts/vps/digitalocean
@@ -398,6 +401,7 @@
 
           legion-go-s = {
             nixpkgs.hostPlatform = "x86_64-linux";
+            clan.core.settings.state-version.enable = false;
             imports = [
               ./hosts/workstation/legion-go-s
               home-manager.nixosModules.home-manager
@@ -421,6 +425,7 @@
 
           raspi = {
             nixpkgs.hostPlatform = "aarch64-linux";
+            clan.core.settings.state-version.enable = false;
             imports = [
 
               ./hosts/raspi

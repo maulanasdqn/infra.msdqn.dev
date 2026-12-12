@@ -16,6 +16,12 @@ policy.
 Validates the passed config and only creates a non-root user when `username` is
 not `"root"` — nix-on-droid and some VPS roles run as root only.
 
+`system.stateVersion = "25.05"` here sets the value for every machine that
+does not override it. The Legion (`26.11`) and the vivobook (`27.05`) override
+it with `mkForce` because they were installed on later releases. clan's
+`state-version` generator is off, so there is no `vars/` file for it; the
+"Design notes" in the root `README.md` explain why.
+
 ## server.nix
 
 ### Build safety
