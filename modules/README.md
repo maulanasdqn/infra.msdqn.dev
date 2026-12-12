@@ -14,7 +14,7 @@ nix-on-droid. See `home/README.md`.
 
 ## nix.nix — Determinate Nix (darwin only)
 
-Imported only from `mkDarwinMachine` in `flake.nix`, so everything in it is
+Imported only from `mkDarwin` in `lib/default.nix`, so everything in it is
 macOS-specific. It is *not* applied everywhere.
 
 `nix.enable = false` hands Nix management to **Determinate Nix**. The important

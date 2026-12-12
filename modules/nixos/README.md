@@ -39,10 +39,10 @@ is harmless (same package, same `wantedBy`).
 
 `../home/packages/dev.nix` adds `rustup` when `enableRust` is true, and
 `../home/packages/cli.nix` then leaves out nixpkgs' Rust toolchain, whose
-`cargo` and `rustc` would collide with rustup's proxies. Since 2026-12-11
-`mkWorkstationSpecialArgs` in `flake.nix` passes the configured `enableRust`,
-like the Macs and the Legion Go S. Before that it forced `false`, and the
-workstations used nixpkgs' toolchain.
+`cargo` and `rustc` would collide with rustup's proxies. Since 2026-12-11 the
+workstations get the configured `enableRust`, like the Macs and the Legion Go
+S; it now comes from the shared `args` in `lib/default.nix`. Before that their
+argument set forced `false`, and the workstations used nixpkgs' toolchain.
 
 ## performance.nix
 

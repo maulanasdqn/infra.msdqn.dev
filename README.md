@@ -6,7 +6,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 
 ```
 .
-├── flake.nix                       # Main entry point
+├── flake.nix                       # Main entry point: one line per machine
+├── lib/                            # One builder per device type (mkDarwin, mkWorkstation, mkServer, ...)
 ├── flake.lock
 ├── config.nix                      # User configuration (gitignored, local only)
 ├── config.example.nix              # Example configuration (copy to config.nix)
@@ -517,7 +518,9 @@ MIT
 
 ## Design notes (flake.nix)
 
-Decisions in `flake.nix` that are not obvious from the code.
+Decisions in `flake.nix` and `lib/` that are not obvious from the code.
+`lib/README.md` describes the builders: one per device type, one shared set
+of module arguments, and home-manager wired the same way on every machine.
 
 ### `enableAggressiveTweaks`
 
@@ -532,14 +535,16 @@ false -> a Mac shared with a second account (safe defaults)
 
 ### specialArgs must reach home-manager
 
-The same `specialArgs` are passed into home-manager so `nixvim` and the other
-shared inputs are available to HM submodules **at import-resolution time**.
-Without this, `neovim/hm.nix` references `nixvim` in its `imports` list but can
-only see it via `_module.args`, which triggers an infinite recursion.
+The same arguments are passed into home-manager (`withHomeManager` in `lib/`),
+so `nixvim` and the other shared inputs are available to HM submodules **at
+import-resolution time**. Without this, `neovim/hm.nix` references `nixvim` in
+its `imports` list but can only see it via `_module.args`, which triggers an
+infinite recursion.
 
-### Stable pins for `honor` (nix-on-droid)
+### Stable pins for the proot phones (nix-on-droid)
 
-`honor` uses the **25.11 release** of nixpkgs, home-manager and nixvim, not
+The proot phones (`honor`, `poco-m4-pro`, `redmi-note-10-pro`, built by
+`mkPhone`) use the **25.11 release** of nixpkgs, home-manager and nixvim, not
 unstable:
 
 - 25.11 predates the glibc 2.42 / nix 2.31.3 change that broke nix-on-droid
@@ -574,10 +579,10 @@ So the files decided nothing, and some went stale. A `workstation` entry
 outlived the machine, which was split into `vivobook` and `pc`. The vivobook's
 file still said `25.05` after its reinstall on 27.05.
 
-Each NixOS machine in the `clan` block sets
-`clan.core.settings.state-version.enable = false`. `vars/` was deleted on
+`mkNixos` in `lib/default.nix` sets
+`clan.core.settings.state-version.enable = false` on every NixOS clan machine. `vars/` was deleted on
 2026-12-12, and all ten systems had the same drvPath before and after. The
-setting goes on each machine and not in `profiles/base.nix`, because `wsl` also
+setting is in the builder and not in `profiles/base.nix`, because `wsl` also
 imports `base.nix` but is not a clan machine, so the option does not exist
 there. The Macs never had a generator. A clan generator added later will create
 `vars/` again, and that is expected.

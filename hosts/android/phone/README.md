@@ -1,8 +1,8 @@
 # phone — nix-on-droid on a stock (proot) Android phone
 
 The shared host module for every phone that runs nix-on-droid under proot:
-`honor`, `poco-m4-pro` and `redmi-note-10-pro`. `flake.nix` builds each one
-with `mkProotPhone`, which pins the 25.11 inputs (see `../honor/README.md` for
+`honor`, `poco-m4-pro` and `redmi-note-10-pro`. `mkPhone` in `lib/` builds each
+one and pins the 25.11 inputs (see `../honor/README.md` for
 why proot needs them).
 
 It imports the bootstrap base from `../default.nix` and, through

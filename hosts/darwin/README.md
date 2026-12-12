@@ -1,7 +1,7 @@
 # Darwin hosts
 
-One directory per Mac. Each is instantiated through `mkDarwinMachine` in
-`flake.nix`, which supplies the shared stack (`modules/nix.nix`,
+One directory per Mac. Each is instantiated through `mkDarwin` in
+`lib/default.nix`, which supplies the shared stack (`modules/nix.nix`,
 `modules/darwin`, `modules/home/darwin.nix`) plus the host module here.
 
 | Host | Machine | `enableAggressiveTweaks` |

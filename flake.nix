@@ -91,24 +91,11 @@
   };
 
   outputs =
-    {
+    inputs@{
       self,
       nixpkgs,
-      nixpkgs-stable,
       nix-darwin,
-      home-manager,
-      determinate,
-      nixvim,
-      nixvim-stable,
-      sops-nix,
-      nix-homebrew,
-      homebrew-core,
-      homebrew-cask,
-      disko,
       clan-core,
-      claude-code,
-      nix-on-droid,
-      nixos-wsl,
       hermes-agent,
       ...
     }:
@@ -130,186 +117,15 @@
         else
           defaultConfig;
 
-      inherit (config)
-        sshKeys
-        acmeEmail
-        enableLaravel
-        enableRust
-        enableVolta
-        enableGolang
+      inherit (import ./lib { inherit inputs config; })
+        mkDarwin
+        mkWorkstation
+        mkHandheld
+        mkServer
+        mkWsl
+        mkPhone
+        mkPhoneHome
         ;
-      secretsFile = ./secrets/secrets.yaml;
-
-      darwinBaseSpecialArgs = {
-        username = config.darwinUsername;
-        inherit
-          nixvim
-          nixpkgs-stable
-          enableLaravel
-          enableRust
-          enableVolta
-          enableGolang
-          sshKeys
-          sops-nix
-          secretsFile
-          clan-core
-          claude-code
-          ;
-      };
-
-      mkDarwinSpecialArgs =
-        aggressive:
-        darwinBaseSpecialArgs
-        // {
-          enableAggressiveTweaks = aggressive;
-        };
-
-      mkDarwinMachine =
-        { hostModule, aggressive }:
-        {
-          nixpkgs.hostPlatform = "aarch64-darwin";
-          imports = [
-            determinate.darwinModules.default
-            home-manager.darwinModules.home-manager
-            nix-homebrew.darwinModules.nix-homebrew
-            {
-              nix-homebrew = {
-                enable = true;
-                enableRosetta = true;
-                user = config.darwinUsername;
-                autoMigrate = false;
-                mutableTaps = false;
-                taps = {
-                  "homebrew/homebrew-core" = homebrew-core;
-                  "homebrew/homebrew-cask" = homebrew-cask;
-                };
-              };
-            }
-            ./modules/nix.nix
-            ./modules/darwin
-            ./modules/home/darwin.nix
-            hostModule
-            (
-              { ... }:
-              {
-                _module.args = mkDarwinSpecialArgs aggressive;
-
-                home-manager.extraSpecialArgs = mkDarwinSpecialArgs aggressive;
-
-                clan.core.networking.targetHost = "ms@localhost";
-              }
-            )
-          ];
-        };
-
-      mkWorkstationSpecialArgs =
-        { username, enableTilingWM }:
-        {
-          inherit username enableTilingWM;
-          inherit
-            nixvim
-            enableLaravel
-            enableRust
-            enableVolta
-            enableGolang
-            sshKeys
-            claude-code
-            clan-core
-            ;
-        };
-
-      mkWorkstationMachine =
-        {
-          hostModule,
-          username,
-          enableTilingWM,
-        }:
-        let
-          specialArgs = mkWorkstationSpecialArgs { inherit username enableTilingWM; };
-        in
-        {
-          nixpkgs.hostPlatform = "x86_64-linux";
-          clan.core.settings.state-version.enable = false;
-          imports = [
-            hostModule
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = specialArgs;
-                backupFileExtension = "backup";
-              };
-            }
-            ./modules/home/nixos.nix
-            (
-              { ... }:
-              {
-                _module.args = specialArgs;
-              }
-            )
-          ];
-        };
-
-      wslSpecialArgs = {
-        username = config.wslUsername;
-        enableTilingWM = false;
-        inherit
-          nixvim
-          enableLaravel
-          enableRust
-          enableVolta
-          enableGolang
-          sshKeys
-          claude-code
-          ;
-      };
-
-      hostingerSpecialArgs = {
-        username = "root";
-        hostname = config.vpsHostingerHostname;
-        ipAddress = config.vpsHostingerIP;
-        gateway = config.vpsHostingerGateway;
-        enableLaravel = false;
-        inherit
-          nixvim
-          sshKeys
-          acmeEmail
-          sops-nix
-          secretsFile
-          ;
-      };
-
-      digitaloceanSpecialArgs = {
-        username = config.vpsDigitalOceanUsername;
-        hostname = config.vpsDigitalOceanHostname;
-        enableLaravel = false;
-        inherit nixvim sshKeys acmeEmail;
-      };
-
-      legionGoSSpecialArgs = {
-        username = "deck";
-        enableLaravel = false;
-        inherit
-          nixvim
-          sshKeys
-          claude-code
-          clan-core
-          enableRust
-          enableVolta
-          enableGolang
-          ;
-      };
-
-      raspiSpecialArgs = {
-        username = "ms";
-        enableLaravel = false;
-        inherit
-          nixvim
-          sshKeys
-          claude-code
-          ;
-      };
 
       isDarwin =
         system:
@@ -317,6 +133,7 @@
           "x86_64-darwin"
           "aarch64-darwin"
         ];
+
       clan = clan-core.lib.clan {
         inherit self;
         meta.name = "msdqn";
@@ -329,124 +146,53 @@
         };
 
         machines = {
+          macmini-mrscraper = mkDarwin { host = ./hosts/darwin/macmini-mrscraper; };
+          macbook-mrscraper = mkDarwin { host = ./hosts/darwin/macbook-mrscraper; };
+          beast = mkDarwin { host = ./hosts/darwin/beast; };
 
-          macmini-mrscraper = mkDarwinMachine {
-            hostModule = ./hosts/darwin/macmini-mrscraper;
-            aggressive = true;
-          };
-
-          macbook-mrscraper = mkDarwinMachine {
-            hostModule = ./hosts/darwin/macbook-mrscraper;
-            aggressive = true;
-          };
-
-          beast = mkDarwinMachine {
-            hostModule = ./hosts/darwin/beast;
-            aggressive = true;
-          };
-
-          ${config.workstationVivobookHostname} = mkWorkstationMachine {
-            hostModule = ./hosts/workstation/vivobook;
+          ${config.workstationVivobookHostname} = mkWorkstation {
+            host = ./hosts/workstation/vivobook;
             username = config.workstationVivobookUsername;
             enableTilingWM = config.workstationVivobookEnableTilingWM;
           };
 
-          ${config.workstationPcHostname} = mkWorkstationMachine {
-            hostModule = ./hosts/workstation/pc;
+          ${config.workstationPcHostname} = mkWorkstation {
+            host = ./hosts/workstation/pc;
             username = config.workstationPcUsername;
             enableTilingWM = config.workstationPcEnableTilingWM;
           };
 
-          hostinger = {
-            nixpkgs.hostPlatform = "x86_64-linux";
-            clan.core.settings.state-version.enable = false;
-            imports = [
-
-              ./hosts/vps/hostinger
-              hermes-agent.nixosModules.default
-              (
-                { ... }:
-                {
-                  _module.args = hostingerSpecialArgs;
-                  clan.core.networking.targetHost = config.vpsHostingerIP;
-                }
-              )
-            ];
+          legion-go-s = mkHandheld {
+            host = ./hosts/workstation/legion-go-s;
+            username = "deck";
+            targetHost = "deck@legion-go-s";
           };
 
-          digitalocean = {
-            nixpkgs.hostPlatform = "x86_64-linux";
-            clan.core.settings.state-version.enable = false;
-            imports = [
-
-              ./hosts/vps/digitalocean
-              home-manager.nixosModules.home-manager
-              {
-                home-manager = {
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-                  extraSpecialArgs = digitaloceanSpecialArgs;
-                  backupFileExtension = "backup";
-                };
-              }
-              ./modules/home/nixos-server.nix
-              (
-                { ... }:
-                {
-                  _module.args = digitaloceanSpecialArgs;
-                }
-              )
-            ];
+          hostinger = mkServer {
+            host = ./hosts/vps/hostinger;
+            username = "root";
+            hostArgs = {
+              hostname = config.vpsHostingerHostname;
+              ipAddress = config.vpsHostingerIP;
+              gateway = config.vpsHostingerGateway;
+            };
+            modules = [ hermes-agent.nixosModules.default ];
+            targetHost = config.vpsHostingerIP;
           };
 
-          legion-go-s = {
-            nixpkgs.hostPlatform = "x86_64-linux";
-            clan.core.settings.state-version.enable = false;
-            imports = [
-              ./hosts/workstation/legion-go-s
-              home-manager.nixosModules.home-manager
-              {
-                home-manager = {
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-                  extraSpecialArgs = legionGoSSpecialArgs;
-                  backupFileExtension = "backup";
-                };
-              }
-              (
-                { ... }:
-                {
-                  _module.args = legionGoSSpecialArgs;
-                  clan.core.networking.targetHost = "deck@legion-go-s";
-                }
-              )
-            ];
+          digitalocean = mkServer {
+            host = ./hosts/vps/digitalocean;
+            username = config.vpsDigitalOceanUsername;
+            hostArgs.hostname = config.vpsDigitalOceanHostname;
+            home = ./modules/home/nixos-server.nix;
           };
 
-          raspi = {
-            nixpkgs.hostPlatform = "aarch64-linux";
-            clan.core.settings.state-version.enable = false;
-            imports = [
-
-              ./hosts/raspi
-              home-manager.nixosModules.home-manager
-              {
-                home-manager = {
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-                  extraSpecialArgs = raspiSpecialArgs;
-                  backupFileExtension = "backup";
-                };
-              }
-              ./modules/home/nixos-raspi.nix
-              (
-                { ... }:
-                {
-                  _module.args = raspiSpecialArgs;
-                  clan.core.networking.targetHost = "ms@raspi.local";
-                }
-              )
-            ];
+          raspi = mkServer {
+            host = ./hosts/raspi;
+            system = "aarch64-linux";
+            username = "ms";
+            home = ./modules/home/nixos-raspi.nix;
+            targetHost = "ms@raspi.local";
           };
         };
       };
@@ -457,87 +203,19 @@
       clan = clan.config;
 
       nixosConfigurations = clan.config.nixosConfigurations // {
-        wsl = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = wslSpecialArgs;
-          modules = [
-            nixos-wsl.nixosModules.default
-            ./hosts/wsl
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = wslSpecialArgs;
-                backupFileExtension = "backup";
-              };
-            }
-            ./modules/home/wsl.nix
-          ];
+        wsl = mkWsl {
+          host = ./hosts/wsl;
+          username = config.wslUsername;
         };
       };
 
-      nixOnDroidConfigurations =
-        let
-          mkNixOnDroid =
-            {
-              hostModule,
-              pkgsSrc ? nixpkgs,
-              extraSpecialArgs ? { },
-            }:
-            nix-on-droid.lib.nixOnDroidConfiguration {
-              pkgs = import pkgsSrc {
-                system = "aarch64-linux";
-                overlays = [ nix-on-droid.overlays.default ];
-                config.allowUnfree = true;
-              };
-              inherit extraSpecialArgs;
-              modules = [ hostModule ];
-            };
-
-          mkProotPhone =
-            hostModule:
-            mkNixOnDroid {
-              inherit hostModule;
-              pkgsSrc = nixpkgs-stable;
-              extraSpecialArgs = {
-                inherit
-                  claude-code
-                  sshKeys
-                  enableRust
-                  enableGolang
-                  ;
-
-                nixvim = nixvim-stable;
-                nixpkgs = nixpkgs-stable;
-              };
-            };
-        in
-        {
-          honor = mkProotPhone ./hosts/android/honor;
-          poco-m4-pro = mkProotPhone ./hosts/android/phone;
-          redmi-note-10-pro = mkProotPhone ./hosts/android/phone;
-        };
-
-      homeConfigurations = {
-        poco-f3 = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "aarch64-linux";
-            config.allowUnfree = true;
-          };
-          extraSpecialArgs = {
-            inherit
-              claude-code
-              nixvim
-              enableRust
-              enableGolang
-              ;
-            enableLaravel = false;
-            enableVolta = false;
-          };
-          modules = [ ./hosts/android/poco-f3 ];
-        };
+      nixOnDroidConfigurations = {
+        honor = mkPhone ./hosts/android/honor;
+        poco-m4-pro = mkPhone ./hosts/android/phone;
+        redmi-note-10-pro = mkPhone ./hosts/android/phone;
       };
+
+      homeConfigurations.poco-f3 = mkPhoneHome ./hosts/android/poco-f3;
 
       packages = forAllSystems (
         system:

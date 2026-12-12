@@ -17,9 +17,6 @@
   ];
 
   nixpkgs.config.allowUnfree = true;
-  home-manager.useGlobalPkgs = true;
-  home-manager.useUserPackages = true;
-  home-manager.backupFileExtension = "backup";
   home-manager.sharedModules = [
     { manual.manpages.enable = false; }
   ];

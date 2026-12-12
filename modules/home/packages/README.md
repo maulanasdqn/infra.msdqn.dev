@@ -63,9 +63,8 @@ before and after, and the MacBook's rebuilt system had an empty
 
 `xcodes` and `duti` are macOS-only and sit behind
 `stdenv.hostPlatform.isDarwin`. `enableRust`, `enableVolta` and `enableGolang`
-are module arguments with a `false` default. The Macs get them from
-`mkDarwinSpecialArgs`, the Legion Go S from `legionGoSSpecialArgs` and the
-workstations from `mkWorkstationSpecialArgs`, all fed by `config.local.nix`.
+are module arguments with a `false` default. Every machine gets them from the
+shared `args` in `lib/default.nix`, fed by `config.local.nix`.
 
 ## Work tools in `dev.nix`
 
