@@ -18,7 +18,8 @@ single-user home-manager config, without dragging in anything desktop-specific.
 `shared.nix` is a plain home-manager module, imported by every computer and
 phone: `darwin.nix` for the three Macs, `nixos.nix` for the NixOS
 workstations (`vivobook`, `pc`), `hosts/workstation/legion-go-s/home.nix`,
-`hosts/android/phone` for the nix-on-droid phones and `hosts/android/poco-f3`. It holds the
+`hosts/android/phone` for the nix-on-droid phones, `hosts/android/poco-f3` and
+`wsl.nix` for NixOS-WSL. It holds the
 `hm.nix` of each module above, the package lists in `packages/` (`cli.nix` and
 `dev.nix`), Git LFS and the man page switch. So zsh, nvim, tmux, git, ssh,
 Herdr and every CLI and dev tool are the same on all of them. GUI apps are
@@ -35,8 +36,9 @@ Declaring the handler here means the overwrite loses nothing.
 What stays per machine is what one platform or device cannot share: the
 Macs' Colima, sops, wallpaper and launchd services; the workstations' battery
 notifier and the Hyprland modules; the Legion Go S's Game Mode shortcut and
-lsfg-vk; the phones' Nix-on-Droid base and sshd. The servers and WSL do not
-import `shared.nix`.
+lsfg-vk; the phones' Nix-on-Droid base and sshd. The servers do not import
+`shared.nix`: `nixos-server.nix` and `nixos-raspi.nix` keep their own short
+lists. WSL has imported it since 2026-12-12 (`hosts/wsl/README.md`).
 
 The proot phones evaluate it against nixpkgs, home-manager and nixvim 25.11
 (see `hosts/android/honor/README.md`), so their versions trail the
