@@ -5,15 +5,15 @@ A Lenovo Legion Go S, model `83L3` ("Legion Go S 8ARP1"): Ryzen Z2 Go, Radeon
 ships with SteamOS, which names it `steamdeck`. It is **not** a Steam Deck, so
 none of the Steam Deck hardware support is installed; see "Game Mode" below.
 
-The directory serves two configurations from one user environment:
+The directory is one NixOS configuration, `nixosConfigurations.legion-go-s`
+(a clan machine):
 
-| File | Used by | What |
-|---|---|---|
-| `home.nix` | both | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
-| `steamos.nix` | `homeConfigurations.legion-go-s` | Standalone home-manager on the current SteamOS install |
-| `default.nix`, `hardware.nix`, `disk-config.nix` | `nixosConfigurations.legion-go-s` (clan machine) | Full NixOS, replacing SteamOS |
-| `apps.nix` | `nixosConfigurations.legion-go-s` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
-| `gaming.nix` and the files it imports, `pkgs/` | `nixosConfigurations.legion-go-s` | SteamOS's Game Mode on NixOS; see "Game Mode" |
+| File | What |
+|---|---|
+| `home.nix` | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
+| `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS |
+| `apps.nix` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
+| `gaming.nix` and the files it imports, `pkgs/` | SteamOS's Game Mode on NixOS; see "Game Mode" |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
@@ -21,7 +21,13 @@ The device runs the NixOS configuration. SteamOS is gone from the NVMe.
 
 NixOS with Game Mode is installed and in daily use, and the owner has tested it on the
 hardware: it works the same as SteamOS did. See "Verified on hardware" for the
-list. `steamos.nix` is kept only for reinstalling SteamOS with Nix on top.
+list.
+
+The standalone home-manager config for SteamOS (`steamos.nix`,
+`homeConfigurations.legion-go-s`) was removed on 2026-12-12, because the device
+no longer runs SteamOS. Commit `c0b4684` is the last one that has it, together
+with its install notes (the `/nix` offload mount and the Determinate installer
+flags), in case SteamOS is ever reinstalled.
 
 ## NixOS with Game Mode
 
@@ -308,8 +314,7 @@ The Helium browser and the Herdr desktop app (`pkgs/herdr-app`, with
 `herdr-core`) come from `modules/nixos/mac-apps.nix` through `apps.nix`. The
 app's first start turns on linger for `deck` so the core keeps running
 between logins. OpenCode (`opencode`) comes from `dev.nix` and `claude-code`
-from `cli.nix`. The `~/.opencode/bin` entry in `steamos.nix` is only for a
-copy from its curl installer on SteamOS; nothing is installed there on NixOS.
+from `cli.nix`.
 
 To reach the laptop from the Herdr app here, add the machine `vivobook`
 (Settings → Machines). `modules/home/ssh` declares that SSH alias, which points at
@@ -367,9 +372,6 @@ Left out:
 tools fetch prebuilt, dynamically linked binaries (Node.js releases, Python
 builds, native npm modules) that ask for `/lib64/ld-linux-x86-64.so.2`, which
 NixOS does not have without it.
-
-`apps.nix` is imported only from `default.nix`. `steamos.nix` does not see it,
-so the SteamOS config has none of the GUI apps.
 
 ### EmuDeck
 
@@ -536,86 +538,3 @@ Tested by the owner on the device. Everything below works as it did on SteamOS:
   Mode" back from Plasma.
 - **Decky**, EmuDeck with Steam ROM Manager, and native AppImages such as
   SpartanPort added to Steam as non-Steam games.
-
-## SteamOS mode (`steamos.nix`)
-
-Not in use: the device now runs NixOS. This is how home-manager ran on SteamOS
-before the switch, kept in case SteamOS is ever reinstalled.
-
-### Where the store lives
-
-SteamOS 3.5+ ships an empty `/nix` mountpoint and bind-mounts it from
-`/home/.steamos/offload/nix` (`nix.mount`). The store lives on the `/home`
-partition and survives OS updates.
-
-`/home` was 98% full (12 GB free) when this host was added, so `home.nix`
-was kept lean and did not import `modules/home/packages/cli.nix`. Since
-2026-12-11 it imports the shared home config with `cli.nix` and `dev.nix`,
-several GB more (the Rust toolchain, Go, ffmpeg, imagemagick, docker
-tooling, the cloud CLIs). If SteamOS is ever reinstalled, check the free
-space on `/home` before the first switch. `nix.gc` runs weekly
-(a systemd user timer) and deletes generations older than 7 days. The
-home-manager gc timer finds `nix-collect-garbage` through `nix.package`, which
-is why `nix.package = pkgs.nix` is set.
-
-### Installing Nix
-
-Needs `sudo`:
-
-```sh
-curl -fsSL -o nix-installer https://install.determinate.systems/nix/nix-installer-x86_64-linux
-chmod +x nix-installer
-sudo sh -c 'systemctl stop nix.mount && ./nix-installer install steam-deck --prefer-upstream-nix --no-confirm'
-```
-
-Both flags are required (installer v3.24.5):
-
-- `--prefer-upstream-nix`: Determinate Nix installs `determinate-nixd` to
-  `/usr/local/bin`, which is on SteamOS's read-only root. Without the flag the
-  install fails with `Read-only file system (os error 30)`.
-- `systemctl stop nix.mount` first: the planner's "Clean the
-  `/home/.steamos/offload/nix` directory" step deletes that directory while
-  SteamOS still has it bind-mounted on `/nix`. `/nix` is left pointing at a
-  `//deleted` inode, and the install fails with
-  `Creating directory /nix/var: No such file or directory`. With the mount
-  stopped, the planner cleans a plain directory and then starts `nix.mount`
-  again itself.
-
-If an install half-fails, run `sudo /nix/nix-installer uninstall --no-confirm`,
-then `findmnt /nix`. If the source ends in `//deleted`, run `umount /nix`,
-`mkdir -p /home/.steamos/offload/nix` and `systemctl start nix.mount`.
-
-### Applying
-
-```sh
-nix run home-manager -- switch --flake .#legion-go-s -b backup
-```
-
-After the first switch, the `build-system` alias runs the same command.
-
-### Login shell
-
-`deck`'s login shell is SteamOS's own `/usr/bin/zsh`. It reads the
-home-manager-generated `~/.zshrc`, which refers only to `/nix/store` paths, so
-no `chsh` is needed. The installer hooks `nix-daemon.sh` into `/etc/zshrc`,
-`/etc/zsh/zshrc` and `/etc/bashrc`.
-
-The hand-written `~/.zshrc` and `~/.zprofile` from before Nix were moved to
-`*.backup` on the first switch. Their only extras were `~/.volta/bin`,
-`~/.opencode/bin` and `VOLTA_HOME`, and they live in `steamos.nix`.
-
-### Notes
-
-- `targets.genericLinux.enable` sets up `XDG_DATA_DIRS`, locales and terminfo
-  so Nix-installed programs behave on a non-NixOS distro. Its `gpu` part is off:
-  it wants a root `non-nixos-gpu-setup` service, and nothing here is a GUI or GL
-  app.
-- git comes from `modules/home/git/hm.nix` through `shared.nix`. It was
-  configured inline here until 2026-12-11, because the `default.nix` wrapper
-  sets `home-manager.users.<name>` and cannot be imported into a standalone
-  config.
-- `build-system` is `mkForce`d because the shared zsh aliases point it at
-  nix-darwin.
-- Splitting the original single file into `home.nix` and `steamos.nix` changed
-  only the order of entries in the `home-manager-path` buildEnv. A diff of the
-  built profile against the active generation showed identical contents.

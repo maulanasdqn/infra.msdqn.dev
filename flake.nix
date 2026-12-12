@@ -514,9 +514,6 @@
             };
         in
         {
-          default = mkNixOnDroid { hostModule = ./hosts/android; };
-          android = mkNixOnDroid { hostModule = ./hosts/android; };
-
           honor = mkProotPhone ./hosts/android/honor;
           poco-m4-pro = mkProotPhone ./hosts/android/phone;
           redmi-note-10-pro = mkProotPhone ./hosts/android/phone;
@@ -539,18 +536,6 @@
             enableVolta = false;
           };
           modules = [ ./hosts/android/poco-f3 ];
-        };
-
-        legion-go-s = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "x86_64-linux";
-            config.allowUnfree = true;
-          };
-          extraSpecialArgs = {
-            inherit claude-code nixvim;
-            enableLaravel = false;
-          };
-          modules = [ ./hosts/workstation/legion-go-s/steamos.nix ];
         };
       };
 
