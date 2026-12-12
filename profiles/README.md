@@ -9,7 +9,8 @@ policy.
 | `server.nix` | Headless servers; imports `base.nix` |
 | `nginx.nix` | nginx plus its fail2ban jails, for servers that use nginx |
 | `caddy.nix` | Caddy plus its fail2ban jails, for servers that use Caddy |
-| `workstation.nix` | NixOS desktops (`pc`, `vivobook`); imports `base.nix` |
+| `desktop.nix` | Every NixOS computer with a screen (`vivobook`, `pc`, `legion-go-s`); imports `base.nix` and the Mac apps |
+| `workstation.nix` | NixOS desktops and laptops (`pc`, `vivobook`); imports `desktop.nix` |
 
 ## base.nix
 
@@ -157,35 +158,48 @@ the NixOS-generated `auditd.conf`, grew `/var/log/audit/audit.log` to 68 GB. Its
 only consumers were fluent-bit and the wazuh agent, both removed. See
 `../hosts/vps/hostinger/README.md`.
 
-## workstation.nix
+## desktop.nix
+
+What the workstations and the Legion Go S share, whatever their desktop:
+
+- `base.nix`, and `../modules/nixos/mac-apps.nix`, the Linux equivalents of
+  the Macs' Homebrew apps
+- NetworkManager and the firewall
+- OpenSSH with keys only and no root login, and Tailscale SSH (below)
+- Docker 29, started at boot, with the user in the `docker` group
+- nix-ld with the C runtime, zlib, OpenSSL and curl, so prebuilt binaries
+  that Volta, uv and npm download find `/lib64/ld-linux-x86-64.so.2`
+- the three Nerd Fonts the Macs have, Noto (with CJK and emoji), and
+  fontconfig defaults of Noto Serif, Noto Sans and JetBrainsMono Nerd Font
 
 ### Same apps as the Macs
 
-The profile imports `../modules/nixos/mac-apps.nix`, the Linux equivalents of
-the Macs' Homebrew apps, so every workstation gets them; the Legion Go S
-imports the same module from its `apps.nix`. The home config comes from
-`../modules/home/shared.nix` through `../modules/home/nixos.nix`. Until
+Every machine that imports this profile gets `mac-apps.nix`. The home config
+comes from `../modules/home/shared.nix`: on the workstations through
+`../modules/home/nixos.nix`, on the Legion Go S through its `home.nix`. Until
 2026-12-11 only the Vivobook imported `mac-apps.nix`, from its host file.
 
-### Desktop: `enableTilingWM`
+### Before 2026-12-12
 
-Everything Hyprland-specific is gated on `enableTilingWM`: ReGreet on greetd
-with its session-path override, the Hyprland session as default, the portal
-setup (Hyprland and GTK portals, `hyprland` then `gtk` as the default
-backends), hyprlock with its fingerprint PAM entry, swayosd's udev rules, and
-the session tools (Nautilus and the GNOME polkit agent, which the Hyprland
-config launches, plus swaybg, swayosd, mako and the rest). With it off the
-profile brings no desktop and the host chooses one; `vivobook` runs KDE
-Plasma.
+The workstation profile and the Legion's `apps.nix` and `default.nix` each
+declared these settings, with small differences. Moving them here changed:
 
-The portal config in particular must not reach a Plasma host: a
-`portals.conf` under `/etc/xdg` is read before Plasma's own
-`kde-portals.conf`, so it would route Plasma's file dialogs and screen sharing
-to the GTK portal.
-
-Moving Nautilus and the polkit agent into the gated list only reordered
-`pc`'s `system-path`. `nix-diff` showed it as the only changed derivation, and
-it was identical with list order ignored.
+- The Legion Go S: Docker starts at boot (it was socket-activated,
+  `enableOnBoot = false`), and fontconfig's default serif, sans and monospace
+  families are set. Its font list and nix-ld libraries stayed the same set;
+  Plasma and nix-ld's defaults already brought them. `programs.steam` puts
+  `fonts.packages` into Steam's FHS environment, so Steam was rebuilt
+  without a font change.
+- The Vivobook: only the order of its system packages. Two of them give the
+  same files: `git` (asked for by `base.nix`) and `git-minimal`. With
+  collisions ignored, the first one wins, so `/run/current-system/sw/bin/git`
+  is now the full `git` instead of `git-minimal`, at the same version
+  (2.56.1). Users get git from home-manager, which comes first on `PATH`.
+  Both `system-path`s were built and compared: those 404 links were the only
+  difference.
+- The PC: it lost the Vivobook's touchpad, microphone and fingerprint setup,
+  which had been in the workstation profile; it is now in
+  `../hosts/workstation/vivobook/peripherals.nix`.
 
 ### Tailscale SSH
 
@@ -207,3 +221,31 @@ A new machine must log in once:
 ```sh
 sudo tailscale up
 ```
+
+## workstation.nix
+
+`desktop.nix`, plus what a general-purpose PC has and the Legion Go S does
+not: `../modules/nixos/android.nix` (the full Android SDK with the emulator),
+`../modules/nixos/performance.nix`, PipeWire with the RNNoise source,
+printing, the GnuPG agent, Pritunl's daemon, lid and power-key hibernation,
+and the Hyprland stack behind `enableTilingWM`.
+
+### Desktop: `enableTilingWM`
+
+Everything Hyprland-specific is gated on `enableTilingWM`: ReGreet on greetd
+with its session-path override, the Hyprland session as default, the portal
+setup (Hyprland and GTK portals, `hyprland` then `gtk` as the default
+backends), hyprlock, swayosd's udev rules, and
+the session tools (Nautilus and the GNOME polkit agent, which the Hyprland
+config launches, plus swaybg, swayosd, mako and the rest). With it off the
+profile brings no desktop and the host chooses one; `vivobook` runs KDE
+Plasma.
+
+The portal config in particular must not reach a Plasma host: a
+`portals.conf` under `/etc/xdg` is read before Plasma's own
+`kde-portals.conf`, so it would route Plasma's file dialogs and screen sharing
+to the GTK portal.
+
+Moving Nautilus and the polkit agent into the gated list only reordered
+`pc`'s `system-path`. `nix-diff` showed it as the only changed derivation, and
+it was identical with list order ignored.

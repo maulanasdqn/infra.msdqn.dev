@@ -15,8 +15,8 @@ Gives a NixOS host the apps every Mac has: `glab` and `clan-cli`, the Pritunl
 client with its root daemon, and the nixpkgs equivalent of each Homebrew
 formula and cask in `../darwin/homebrew`, including Helium, the Herdr app,
 Microsoft Edge, Android Studio and Raspberry Pi Imager. Imported by
-`profiles/workstation.nix` (Vivobook, PC) and
-`hosts/workstation/legion-go-s/apps.nix`. The mapping from Homebrew names,
+`profiles/desktop.nix`, so the Vivobook, the PC and the Legion Go S all have
+it. The mapping from Homebrew names,
 and what has no Linux equivalent, is in
 `hosts/workstation/legion-go-s/README.md`. The CLI and dev tools are not
 here: every computer gets them from `../home/shared.nix`.
@@ -31,9 +31,10 @@ WCH `1a86`) to the user and adds the user to `dialout`, so the embedded tools
 in `../home/packages/dev.nix` flash boards without root. These rules were the
 Vivobook's alone until 2026-12-11.
 
-It leaves fonts, nix-ld, Docker and the Android SDK to the host:
-`profiles/workstation.nix` already brings all four on the workstations, with
-settings that differ from the Legion Go S. Pritunl's service is also declared
+It leaves fonts, nix-ld and Docker to `profiles/desktop.nix`, and the Android
+SDK to each device type: the workstations use `android.nix` here, with the
+emulator and system images, and the Legion Go S the Macs' lighter
+`../darwin/android.nix`. Pritunl's service is also declared
 by the workstation profile; on the workstations both definitions apply, which
 is harmless (same package, same `wantedBy`).
 

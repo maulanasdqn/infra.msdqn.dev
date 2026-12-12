@@ -15,8 +15,9 @@ per device type:
 | `mkPhoneHome` | rooted phone, home-manager only | `poco-f3` | a standalone `homeManagerConfiguration` on unstable |
 
 The host directory holds only what that device has and nobody else, and it
-imports its system profile from `profiles/` itself (`workstation.nix`,
-`server.nix` or `base.nix`).
+imports its system profile from `profiles/` itself: `workstation.nix` on the
+workstations, `desktop.nix` on the handheld, `server.nix` on the VPSes and
+`base.nix` on the Raspberry Pi and WSL.
 
 ## Arguments
 

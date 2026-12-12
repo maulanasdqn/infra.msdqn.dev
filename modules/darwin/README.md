@@ -10,7 +10,7 @@ nix-darwin configuration, split by concern.
 | `services/` | LaunchDaemons (PostgreSQL) |
 | `android.nix` | Android SDK, NDK, JDK 17, Gradle, Kotlin, scrcpy |
 
-`android.nix` is also imported by `hosts/workstation/legion-go-s/apps.nix`, so it must stay
+`android.nix` is also imported by `hosts/workstation/legion-go-s/default.nix`, so it must stay
 valid on NixOS. Everything in it is a plain NixOS option today
 (`environment.systemPackages`, `environment.variables`, `nixpkgs.config`).
 The workstations use the heavier `../nixos/android.nix` instead, which adds the

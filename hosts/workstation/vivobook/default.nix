@@ -10,6 +10,7 @@
   imports = [
     ./hardware.nix
     ./disk-config.nix
+    ./peripherals.nix
     ../../../profiles/workstation.nix
   ];
 

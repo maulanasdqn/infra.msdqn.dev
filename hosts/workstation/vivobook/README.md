@@ -7,9 +7,28 @@ was `skylalaptop` while it ran Windows.
 | File | What |
 |---|---|
 | `default.nix` | Host config: KDE Plasma, never sleeps |
+| `peripherals.nix` | This laptop's touchpad, microphone and fingerprint reader |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
 | `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
+
+## Peripherals (`peripherals.nix`)
+
+Settings for this laptop's own hardware. They lived in
+`profiles/workstation.nix`, which also gave them to the PC, until 2026-12-12.
+
+- **Touchpad.** The ASUP1303 touchpad's firmware locks up when it is
+  power-gated, so a udev rule keeps it and its I2C controller (`AMDI0010:03`)
+  fully powered. After resume, `touchpad-resume-fix.service` unbinds and
+  rebinds the controller. `fix-touchpad` does the same by hand, with a
+  notification, and the `sudo` rules let the user run its two `tee` writes
+  without a password.
+- **Microphone.** `alc256-mic-route` is a user service that points the
+  ALC256 capture at the headset mic port, sets 50% gain with no mic boost, and
+  makes the RNNoise source from `profiles/workstation.nix` the default input.
+- **Fingerprint.** `fprintd` is on and `sudo` accepts a finger. `login` would
+  too, but `default.nix` forces it off. hyprlock accepts a finger when
+  `enableTilingWM` is on.
 
 ## FnLock default
 
@@ -80,7 +99,8 @@ mode with `balance_performance`, which is already correct for Zen3 laptops.
 
 Every computer has the same home config, `modules/home/shared.nix`: shell,
 editor, tmux, git, ssh, Herdr and every CLI and dev tool. The workstation
-profile imports `../../../modules/nixos/mac-apps.nix`, the Linux equivalents
+profile, through `profiles/desktop.nix`, imports
+`../../../modules/nixos/mac-apps.nix`, the Linux equivalents
 of the Macs' Homebrew apps (Helium, the Herdr app, Slack, Edge, Android
 Studio, …). This machine therefore has what the Macs and the Legion Go S
 have.

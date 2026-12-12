@@ -11,8 +11,7 @@ The directory is one NixOS configuration, `nixosConfigurations.legion-go-s`
 | File | What |
 |---|---|
 | `home.nix` | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
-| `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS |
-| `apps.nix` | The same apps as the Macs (`modules/nixos/mac-apps.nix`) plus what this device needs for them |
+| `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS. `default.nix` imports `profiles/desktop.nix`, which every NixOS computer shares, and the Macs' Android SDK |
 | `gaming.nix` and the files it imports, `pkgs/` | SteamOS's Game Mode on NixOS; see "Game Mode" |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
@@ -73,11 +72,14 @@ flags), in case SteamOS is ever reinstalled.
   the handheld is too slow.
 - `steamos-parity.nix` mirrors SteamOS: kernel cmdline, sysctl, zram,
   earlyoom, bluetooth, HDMI-CEC and SD card automount.
-- User, SSH keys, locale and nix settings come from `profiles/base.nix`.
+- `profiles/desktop.nix` is the part every NixOS computer shares: the user,
+  SSH keys, locale and nix settings from `profiles/base.nix`, NetworkManager,
+  the firewall, Docker, nix-ld, the fonts and the Mac apps.
   `profiles/workstation.nix` is not imported: its greetd, regreet and Hyprland
-  setup would fight Game Mode's autostart display manager.
-- Tailscale with `--ssh` and OpenSSH (keys only) are set up like the
-  workstations, so clan reaches the device as `deck@legion-go-s`.
+  setup would fight Game Mode's autostart display manager, and its
+  `performance.nix` would override the SteamOS tuning in `steamos-parity.nix`.
+- Tailscale with `--ssh` and OpenSSH (keys only) also come from
+  `profiles/desktop.nix`, so clan reaches the device as `deck@legion-go-s`.
 
 ### Building on the device: disk space
 
@@ -311,7 +313,7 @@ in Claude Code and OpenCode (both read the clipboard through `wl-paste` or
 `xclip`) and tmux copies with `wl-copy`.
 
 The Helium browser and the Herdr desktop app (`pkgs/herdr-app`, with
-`herdr-core`) come from `modules/nixos/mac-apps.nix` through `apps.nix`. The
+`herdr-core`) come from `modules/nixos/mac-apps.nix` through `profiles/desktop.nix`. The
 app's first start turns on linger for `deck` so the core keeps running
 between logins. OpenCode (`opencode`) comes from `dev.nix` and `claude-code`
 from `cli.nix`.
@@ -324,21 +326,23 @@ connect non-interactively the first time. Until the 2026-12-11 reinstall the
 alias was `skylalaptop`, the Windows install, reached through Windows OpenSSH
 with `deck`'s own key.
 
-### Same apps as the Macs (`apps.nix`)
+### Same apps as the Macs
 
-Since 2026-12-10 the device installs what the Macs install, from nixpkgs.
-The app list itself is `modules/nixos/mac-apps.nix`, shared with the Vivobook;
-`apps.nix` adds what that module leaves to the host:
+Since 2026-12-10 the device installs what the Macs install, from nixpkgs. It
+comes from two places, now that `apps.nix` is gone (2026-12-12):
 
 - `modules/nixos/mac-apps.nix`: `glab` and `clan-cli`, the Homebrew
   equivalents below, and the USB serial rules for the embedded tools. The
   Macs' dev tool list (`awscli2`, `kubectl`, `go`, `rustup`, `volta`,
   `google-cloud-sdk`, …) comes from `modules/home/shared.nix` through
   `home.nix`.
-- `modules/darwin/android.nix`: Android SDK (platforms 34 and 35, NDK 27.2),
-  JDK 17, Gradle, Kotlin and scrcpy, with `ANDROID_HOME` and `JAVA_HOME`.
-- The three Nerd Fonts from `modules/darwin/fonts`, nix-ld and Docker, which
-  the workstations get from `profiles/workstation.nix` instead.
+- `profiles/desktop.nix` imports `mac-apps.nix` and adds the fonts (the Macs'
+  three Nerd Fonts and Noto), nix-ld and Docker, the same as on the
+  workstations.
+- `default.nix` imports `modules/darwin/android.nix`, the Macs' Android SDK
+  (platforms 34 and 35, NDK 27.2), JDK 17, Gradle, Kotlin and scrcpy, with
+  `ANDROID_HOME` and `JAVA_HOME`. It has no emulator or system images; the
+  workstations' `modules/nixos/android.nix` does.
 
 The nixpkgs equivalent of each Homebrew formula and cask:
 
@@ -357,7 +361,7 @@ The nixpkgs equivalent of each Homebrew formula and cask:
 | `apktool`, `jadx`, `maven`, `shaderc` | same name |
 | `gstreamer` | `gst_all_1.gstreamer` plus the base, good, bad and ugly plugin sets, which the Homebrew formula bundles |
 | `llama.cpp` | `llama-cpp-vulkan`, so it runs on the Radeon 680M as the Mac build runs on Metal |
-| Colima and the Docker CLI (`modules/home/docker`) | `virtualisation.docker` with `enableOnBoot = false`. The daemon is socket-activated: it starts on the first `docker` command, not at boot. `deck` is in the `docker` group. |
+| Colima and the Docker CLI (`modules/home/docker`) | `virtualisation.docker` from `profiles/desktop.nix`, started at boot as on the workstations. Until 2026-12-12 it was socket-activated here (`enableOnBoot = false`) and started on the first `docker` command. `deck` is in the `docker` group. |
 
 Left out:
 

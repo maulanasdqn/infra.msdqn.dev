@@ -8,16 +8,14 @@
   imports = [
     ./hardware.nix
     ./disk-config.nix
-    ./apps.nix
-    ../../../profiles/base.nix
+    ../../../modules/darwin/android.nix
+    ../../../profiles/desktop.nix
     ./gaming.nix
   ];
 
   networking.hostName = "legion-go-s";
 
   system.stateVersion = lib.mkForce "26.11";
-  networking.networkmanager.enable = true;
-  networking.firewall.enable = true;
 
   boot = {
     loader.timeout = 0;
@@ -144,20 +142,6 @@
   ];
 
   hardware.bluetooth.enable = true;
-
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      PermitRootLogin = "no";
-    };
-  };
-
-  services.tailscale = {
-    enable = true;
-    openFirewall = true;
-    extraSetFlags = [ "--ssh" ];
-  };
 
   home-manager.users.${username} = import ./home.nix;
 }

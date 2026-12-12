@@ -34,6 +34,8 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
 │       └── digitalocean/           # DigitalOcean Droplet (DHCP, hybrid boot)
 ├── profiles/
 │   ├── base.nix                    # Base profile for all systems
+│   ├── desktop.nix                 # Every NixOS computer with a screen (vivobook, pc, legion-go-s)
+│   ├── workstation.nix             # desktop.nix + PC extras (vivobook, pc)
 │   ├── server.nix                  # Server profile (hardened SSH, fail2ban, podman)
 │   ├── nginx.nix                   # nginx + its fail2ban jails (DigitalOcean only)
 │   └── caddy.nix                   # Caddy + its fail2ban jails (Hostinger only)
@@ -52,17 +54,11 @@ My personal unified Nix configuration for both **NixOS** and **macOS** (nix-darw
     │   ├── security/
     │   └── system/
     ├── nixos/                      # NixOS-specific modules
-    │   ├── default.nix
-    │   ├── boot.nix
-    │   ├── hardware.nix
-    │   ├── networking.nix
-    │   ├── locale.nix
-    │   ├── desktop.nix
-    │   ├── audio.nix
-    │   ├── users.nix
-    │   ├── fonts.nix
-    │   ├── programs.nix
-    │   ├── nix.nix
+    │   ├── mac-apps.nix            # the Macs' apps from nixpkgs (via profiles/desktop.nix)
+    │   ├── android.nix             # full Android SDK with the emulator (workstations)
+    │   ├── performance.nix         # zram, sysctl, VA-API (workstations)
+    │   ├── adguard/                # AdGuard Home (raspi)
+    │   ├── sops.nix                # sops-nix secrets (hostinger)
     │   └── git-sync.nix            # VPS config sync from git
     └── home/
         ├── darwin.nix              # macOS home entry point
