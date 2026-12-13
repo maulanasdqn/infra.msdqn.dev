@@ -1,0 +1,11 @@
+{
+  "name": "Hide Slow Charger",
+  "author": "maulanasdqn",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["battery"],
+    "description": "Turns off Steam's Slow Charger dialog.",
+    "image": ""
+  }
+}

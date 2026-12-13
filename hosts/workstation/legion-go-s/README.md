@@ -169,7 +169,7 @@ because no hibernation resume device is configured.
 | File | What |
 |---|---|
 | `gaming.nix` | Imports the five below, and nothing else |
-| `decky.nix` | Decky Loader, running plugins as the `decky` system user |
+| `decky.nix` | Decky Loader, running plugins as the `decky` system user, and the `hide-slow-charger` plugin from `decky-plugins/` |
 | `pkgs/` | The packages, as the `pkgs.steamosPackages` overlay scope; see `pkgs/README.md` |
 | `amd-gpu.nix` | `amdgpu` in the initrd for early KMS, and write access to the backlight for Steam's brightness slider |
 | `game-mode.nix` | Steam and the gamescope session: SDDM autologin, steamos-manager, InputPlumber, powerbuttond, vpower, dmemcg-booster, the `scx` unit (installed, not started), the session environment and the updater splash |
@@ -295,6 +295,32 @@ hand: module changes go into the files above with this device's values,
 package changes into `pkgs/`. Keep the local changes, then bump the commit here
 and in the package READMEs. From `c627ed9` on, upstream asserts NixOS
 `>= 27.05`, which this repo's nixpkgs already is.
+
+### No "Slow Charger" dialog
+
+Steam shows its "Slow Charger" dialog every time the AC state turns to
+`ConnectedSlow`, which the client reports whenever the charger is plugged in
+but `BAT0` says `Discharging`. With the TDP slider at its 40 W maximum (and
+`legion-go-s-max-power`), a game draws a few watts more than the stock 65 W
+charger delivers: on 2026-12-13 RE2 drained the battery at about 4.5 W while
+plugged in (94% to 62% in three hours) and charged at 20-31 W as soon as it
+quit. The dialog is right, but the owner keeps the TDP at its maximum and does
+not want it, so it is turned off.
+
+`decky-plugins/hide-slow-charger` is a passive Decky plugin (no `main.py`, an
+ES module bundle written by hand, nothing to build). It sets
+`SystemPowerStore.m_bShowingConnectedSlowDetails` to `true`, the flag Steam
+uses to avoid opening the dialog twice, and checks it again every 5 s, so
+`ShowConnectedSlowDetails()` never opens it. The battery icon, percentage and
+charging state in the Quick Access Menu are untouched; only the dialog is
+gone. Unloading the plugin clears the flag. `decky.nix` copies the plugin into
+`/var/lib/decky-loader/plugins` at every start, because Decky chowns
+`plugin.json` and so cannot load it from the read-only store.
+
+The battery still drains slowly during heavy games on the charger. The USB-C
+contract wattage cannot be read on Linux here: `ucsi_acpi` reports
+`voltage_max` and `current_max` as 0 and no source PDOs, so only a USB-C power
+meter shows what the charger negotiates.
 
 ### GnuPG and KDE Wallet
 

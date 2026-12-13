@@ -20,7 +20,10 @@
     };
 
     preStart = ''
-      mkdir -p "/var/lib/decky-loader"
+      mkdir -p "/var/lib/decky-loader/plugins"
+      rm -rf "/var/lib/decky-loader/plugins/hide-slow-charger"
+      cp -r ${./decky-plugins/hide-slow-charger} "/var/lib/decky-loader/plugins/hide-slow-charger"
+      chmod -R u+w "/var/lib/decky-loader/plugins/hide-slow-charger"
       chown -R "decky:" "/var/lib/decky-loader"
     '';
 
