@@ -6,6 +6,7 @@
 {
   imports = [
     ../../../modules/home/shared.nix
+    ../../../modules/home/plasma/screenshot.nix
   ];
 
   home = {

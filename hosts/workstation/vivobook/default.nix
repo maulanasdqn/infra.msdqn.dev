@@ -25,6 +25,8 @@
   };
   services.displayManager.defaultSession = "plasma";
 
+  home-manager.users.${username}.imports = [ ../../../modules/home/plasma/screenshot.nix ];
+
   security.pam.services.login.fprintAuth = lib.mkForce false;
 
   systemd.sleep.settings.Sleep = {

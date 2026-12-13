@@ -296,6 +296,22 @@ package changes into `pkgs/`. Keep the local changes, then bump the commit here
 and in the package READMEs. From `c627ed9` on, upstream asserts NixOS
 `>= 27.05`, which this repo's nixpkgs already is.
 
+### GnuPG and KDE Wallet
+
+`default.nix` turns on `programs.gnupg.agent`. The Plasma 6 module already
+picks `pinentry-qt`, so a GnuPG prompt shows up as a Qt dialog. The `kdewallet` wallet
+uses GPG encryption, with a key made on the device on 2026-12-13
+(`gpg --quick-gen-key`, ed25519/cv25519, no expiry). The key has **no
+passphrase**, on purpose: the device autologins, so a passphrase would bring
+up pinentry at every login the first time the wallet opens. The private key
+is only in `~/.gnupg` on the device and is not in this repo or in `secrets/`.
+
+### Screenshot shortcut
+
+`home.nix` imports `modules/home/plasma/screenshot.nix`: Super+Shift+4 takes a
+rectangular screenshot straight to the clipboard without opening Spectacle.
+See `modules/home/plasma/README.md`.
+
 ### Desktop apps, browser and herdr
 
 `home.nix` imports `modules/home/shared.nix`, the home config every computer

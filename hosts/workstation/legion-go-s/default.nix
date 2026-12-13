@@ -62,6 +62,8 @@
 
   programs.gamemode.enable = true;
 
+  programs.gnupg.agent.enable = true;
+
   systemd.services.legion-go-s-max-power = {
     description = "Legion Go S maximum power: custom profile, firmware-max PPT, performance governor";
     wantedBy = [
