@@ -7,6 +7,7 @@
   imports = [
     ../../../modules/home/shared.nix
     ../../../modules/home/plasma/screenshot.nix
+    ../../../modules/home/plasma/keyboard.nix
   ];
 
   home = {

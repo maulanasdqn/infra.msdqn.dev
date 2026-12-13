@@ -25,7 +25,10 @@
   };
   services.displayManager.defaultSession = "plasma";
 
-  home-manager.users.${username}.imports = [ ../../../modules/home/plasma/screenshot.nix ];
+  home-manager.users.${username}.imports = [
+    ../../../modules/home/plasma/screenshot.nix
+    ../../../modules/home/plasma/keyboard.nix
+  ];
 
   security.pam.services.login.fprintAuth = lib.mkForce false;
 

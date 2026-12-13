@@ -62,7 +62,8 @@ machine never sleeps (below).
 `default.nix` imports `modules/home/plasma/screenshot.nix` into the user's
 home-manager, the same module as the Legion Go S: Super+Shift+4 takes a
 rectangular screenshot straight to the clipboard without opening Spectacle.
-See `modules/home/plasma/README.md`.
+It also imports `modules/home/plasma/keyboard.nix`, which swaps Caps Lock
+and Escape in Plasma. See `modules/home/plasma/README.md`.
 
 The GnuPG agent comes from `profiles/workstation.nix`, and Plasma 6 picks
 `pinentry-qt` for it. As on the Legion Go S, the `kdewallet` wallet uses GPG

@@ -310,7 +310,8 @@ is only in `~/.gnupg` on the device and is not in this repo or in `secrets/`.
 
 `home.nix` imports `modules/home/plasma/screenshot.nix`: Super+Shift+4 takes a
 rectangular screenshot straight to the clipboard without opening Spectacle.
-See `modules/home/plasma/README.md`.
+It also imports `modules/home/plasma/keyboard.nix`, which swaps Caps Lock
+and Escape in Plasma. See `modules/home/plasma/README.md`.
 
 ### Desktop apps, browser and herdr
 
