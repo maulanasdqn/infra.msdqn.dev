@@ -12,6 +12,7 @@ The directory is one NixOS configuration, `nixosConfigurations.legion-go-s`
 |---|---|
 | `home.nix` | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS. `default.nix` imports `profiles/desktop.nix`, which every NixOS computer shares, and the Macs' Android SDK |
+| `background-services.nix` | Background services that neither gaming nor herdr needs, turned off; see "Background services" |
 | `gaming.nix` and the files it imports, `pkgs/` | SteamOS's Game Mode on NixOS; see "Game Mode" |
 
 The device runs the NixOS configuration. SteamOS is gone from the NVMe.
@@ -33,15 +34,6 @@ flags), in case SteamOS is ever reinstalled.
 - `game-mode.nix` boots straight into Game Mode as `deck` (SDDM autologin into
   the `gamescope-wayland` session). "Switch to Desktop" in Steam starts the
   `plasma` session.
-- `kde-baloo` runs with `QT_QPA_PLATFORM=offscreen`. The Baloo indexer can
-  start before the Plasma session exports `WAYLAND_DISPLAY`/`DISPLAY` to the
-  systemd user manager (Game Mode → Desktop switching makes this common). Its
-  `baloo_file_extractor` children then abort in `QGuiApplication` with "no Qt
-  platform plugin could be initialized", once per file, filling coredumpctl.
-  Extraction needs no display, so offscreen avoids it. The override uses
-  `overrideStrategy = "asDropin"`: the unit ships via the Plasma profile, not
-  `systemd.packages`, so without it NixOS writes a whole replacement unit with
-  no `ExecStart` and systemd rejects it as a bad setting.
 - `decky.nix` runs Decky Loader for plugins.
 - **Silent boot.** Plymouth with the `bgrt` theme keeps the Lenovo firmware
   logo on screen from power-on, with a spinner, until Steam starts.
@@ -137,6 +129,62 @@ attributes) as modules through `boot.kernelPatches`. If a kernel update drops
 one of them, the build fails instead of booting a device with no gamepad or
 power control. The two WMI modules are also listed in `boot.kernelModules`.
 
+**The sustained limit is heat, not the PPT.** Measured on 2026-12-14 with
+stress-ng and vkmark, 20-25 s each: the CPU alone reaches 100 °C at 34 W, and
+CPU plus GPU reaches 99-101 °C at 38-43 W, with the GPU at 2200 MHz and the
+CPU down to about 1.6 GHz. The battery also drains about 3 W on the charger
+under that load. Better airflow is worth more than any further setting. Tried
+on the same day, without effect, and so not configured:
+
+- `pcie_aspm` policy `performance`: NVMe 4K random reads stay at 25-26k IOPS;
+- `ppt_cpu_cl` above 23: the firmware ignores the write, although it reports a
+  maximum of 30.
+
+`lenovo_wmi_other` reports fan tuning as unsupported here. Its
+`relax_fan_constraint` option bypasses that check, but a wrong RPM can stop the
+fan, so it stays off.
+
+### CPU mitigations are off
+
+`default.nix` boots with `mitigations=off`, the owner's choice on 2026-12-14
+for a little more CPU speed. It turns off the kernel's defences against
+speculative execution attacks (Spectre, SRSO, TSA and the like), so hostile
+code running here, such as in a web page or a container, has an easier time
+reading memory it should not. The gain has not been measured. To undo it,
+remove the parameter, switch and reboot.
+
+### Memory tuning
+
+`default.nix` sets sysctls that SteamOS does not, to avoid stutter when a game
+fills the 11 GiB that are left after the 4 GiB of VRAM:
+
+| sysctl | Why |
+|---|---|
+| `vm.swappiness = 150` | Swap is zram first, so moving idle pages there is cheaper than dropping game files from the cache and reading them again |
+| `vm.page-cluster = 0` | No swap readahead: zram has no seek cost |
+| `vm.watermark_scale_factor = 125`, `vm.watermark_boost_factor = 0` | kswapd starts earlier, so a game's own threads stall less in direct reclaim |
+| `vm.compaction_proactiveness = 0` | No background compaction during a game |
+| `kernel.nmi_watchdog = 0` | Frees a performance counter and its periodic interrupt |
+
+### Background services
+
+The device is for games and herdr, so `background-services.nix` turns off what
+neither needs:
+
+| Service | State | To use it |
+|---|---|---|
+| Docker | not started at boot, the socket stays | run any `docker` command |
+| `pritunl-client` (VPN daemon) | installed, not started | `sudo systemctl start pritunl-client` |
+| ModemManager, GeoClue | off | no cellular modem here; KDE loses automatic location |
+| fwupd | off, with its refresh timer | enable it again for firmware updates through `fwupdmgr` |
+| Baloo (`kde-baloo`, `kde-baloo-idle-monitor`) | masked | KDE has no file content search |
+| Akonadi (`akonadi_control`) | masked | KMail, Kontact and Merkuro do not work without it |
+| KUnifiedPush, Discover's update notifier | masked | the Discover app itself still works |
+
+Kept on purpose: Tailscale and sshd (herdr's remote connections), Decky,
+InputPlumber, Bluetooth, earlyoom, vpower, dmemcg-booster and `cecd` (games and
+docking), and `power-profiles-daemon`, which steamos-manager talks to.
+
 ### Parity with SteamOS
 
 Checked against the running SteamOS 3.9.7 on this device:
@@ -145,7 +193,7 @@ Checked against the running SteamOS 3.9.7 on this device:
 |---|---|---|
 | Kernel | `linux-neptune-72` 7.2.15-valve1 | `neptune` 7.2.7-valve2 (`pkgs/linux`) |
 | Kernel cmdline | `grub-steamos` set | same (`dcdebugmask=0x60000`, see "Local changes"); `fbcon`/`fsck.*` not used on NixOS |
-| sysctl | `/usr/lib/sysctl.d` | same values (upstream typo fixed, see "Local changes") |
+| sysctl | `/usr/lib/sysctl.d` | same values (upstream typo fixed, see "Local changes"), plus "Memory tuning" |
 | THP / MGLRU | `always` / `madvise` / `advise`, MGLRU on | same, via tmpfiles |
 | zram | zstd, 50% of RAM, priority 100 | same (`steamos-parity.nix`) |
 | Disk swap | 4 GiB `/home/swapfile` | 4 GiB `/var/lib/swapfile` |
@@ -404,7 +452,7 @@ The nixpkgs equivalent of each Homebrew formula and cask:
 | `apktool`, `jadx`, `maven`, `shaderc` | same name |
 | `gstreamer` | `gst_all_1.gstreamer` plus the base, good, bad and ugly plugin sets, which the Homebrew formula bundles |
 | `llama.cpp` | `llama-cpp-vulkan`, so it runs on the Radeon 680M as the Mac build runs on Metal |
-| Colima and the Docker CLI (`modules/home/docker`) | `virtualisation.docker` from `profiles/desktop.nix`, started at boot as on the workstations. Until 2026-12-12 it was socket-activated here (`enableOnBoot = false`) and started on the first `docker` command. `deck` is in the `docker` group. |
+| Colima and the Docker CLI (`modules/home/docker`) | `virtualisation.docker` from `profiles/desktop.nix`. Here `background-services.nix` turns off the start at boot, so it starts on the first `docker` command. `deck` is in the `docker` group. |
 
 Left out:
 

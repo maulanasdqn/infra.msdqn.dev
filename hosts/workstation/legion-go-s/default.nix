@@ -11,6 +11,7 @@
     ../../../modules/darwin/android.nix
     ../../../profiles/desktop.nix
     ./gaming.nix
+    ./background-services.nix
   ];
 
   networking.hostName = "legion-go-s";
@@ -31,6 +32,7 @@
       "rd.systemd.show_status=auto"
       "systemd.show_status=auto"
       "vt.global_cursor_default=0"
+      "mitigations=off"
     ];
   };
 
@@ -47,6 +49,15 @@
       };
     }
   ];
+
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 150;
+    "vm.page-cluster" = 0;
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 125;
+    "vm.compaction_proactiveness" = 0;
+    "kernel.nmi_watchdog" = 0;
+  };
 
   boot.kernelModules = [
     "lenovo-wmi-gamezone"
@@ -104,11 +115,6 @@
   };
 
   services.desktopManager.plasma6.enable = true;
-
-  systemd.user.services.kde-baloo = {
-    overrideStrategy = "asDropin";
-    environment.QT_QPA_PLATFORM = "offscreen";
-  };
 
   services.flatpak.enable = true;
 
