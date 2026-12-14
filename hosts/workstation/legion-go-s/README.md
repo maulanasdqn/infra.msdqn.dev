@@ -12,6 +12,7 @@ The directory is one NixOS configuration, `nixosConfigurations.legion-go-s`
 |---|---|
 | `home.nix` | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS. `default.nix` imports `profiles/desktop.nix`, which every NixOS computer shares, and the Macs' Android SDK |
+| `re4-cheat/` | Full health, ammo and money in the 2005 Resident Evil 4; see its README |
 | `emulation/` | Emulators, their settings and launchers; see its README |
 | `background-services.nix` | Background services that neither gaming nor herdr needs, turned off; see "Background services" |
 | `gaming.nix` and the files it imports, `pkgs/` | SteamOS's Game Mode on NixOS; see "Game Mode" |

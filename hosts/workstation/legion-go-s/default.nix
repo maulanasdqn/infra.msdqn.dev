@@ -13,6 +13,7 @@
     ./emulation
     ./gaming.nix
     ./background-services.nix
+    ./re4-cheat
   ];
 
   networking.hostName = "legion-go-s";
