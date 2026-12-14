@@ -199,7 +199,7 @@ Checked against the running SteamOS 3.9.7 on this device:
 | Disk swap | 4 GiB `/home/swapfile` | 4 GiB `/var/lib/swapfile` |
 | steamos-manager | 26.4.1, `legion-go-s.toml` | 26.4.1, same profile |
 | inputplumber | 0.78.0, `50-legion_go_s.yaml` | 0.78.0 |
-| gamescope | 3.16.30.2, `lenovo.legiongos.lcd.lua` | 3.16.30.1 |
+| gamescope | 3.16.30.2, `lenovo.legiongos.lcd.lua` | 3.17.1, newer than SteamOS on purpose; see `pkgs/gamescope/README.md` |
 | CPU scheduler | `none` (`lavd` available) | same (`scx` installed, not started) |
 | earlyoom, upower, vpower, dmemcg-booster, powerbuttond | running | enabled by `game-mode.nix` |
 | gamemode | user service | `programs.gamemode` |
