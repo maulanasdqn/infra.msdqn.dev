@@ -1,6 +1,6 @@
 """Merge the declared emulator settings into the files the emulators own.
 
-Usage: apply-config.py SPEC.json
+Usage: apply-config.py SPEC.json [--links-only]
 
 Only declared keys are written. Everything else in a target file (window
 geometry, recent games, logins) is left as the emulator wrote it.
@@ -135,7 +135,8 @@ def main():
     with open(sys.argv[1]) as f:
         spec = json.load(f)
     failed = False
-    for item in spec["files"]:
+    links_only = "--links-only" in sys.argv[2:]
+    for item in [] if links_only else spec["files"]:
         try:
             declared = read(item["source"])
             for name, value in spec["substitutions"].items():
@@ -151,7 +152,7 @@ def main():
         for path, target in spec["links"].items():
             link(os.path.join(root, path), target)
     else:
-        print(f"emulation: {root} is not mounted, launchers not linked", file=sys.stderr)
+        print(f"emulation: {root} is not mounted yet, its links wait for the mount", file=sys.stderr)
     if failed:
         raise SystemExit("emulation: some settings were not applied")
 

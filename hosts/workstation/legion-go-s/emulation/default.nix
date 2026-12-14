@@ -3,6 +3,7 @@
   lib,
   pkgs,
   username,
+  utils,
   ...
 }:
 let
@@ -68,6 +69,9 @@ let
     ] (name: lib.nameValuePair "roms/emulators/${name}.sh" "${launchersPath}/${name}.sh");
   };
 
+  applyConfig = "${pkgs.python3.withPackages (p: [ p.pyyaml ])}/bin/python3 ${./apply-config.py} ${spec}";
+  sdCardMount = "${utils.escapeSystemdPath (dirOf emulationRoot)}.mount";
+
   retroarchOverrides = pkgs.runCommandLocal "retroarch-overrides" { } ''
     cp -r ${./config/retroarch} $out
     chmod -R u+w $out
@@ -94,6 +98,17 @@ in
   ];
   environment.pathsToLink = [ "/share/emulation" ];
 
+  systemd.services.emulation-links = {
+    description = "Link the emulator launchers on the SD card";
+    wantedBy = [ sdCardMount ];
+    after = [ sdCardMount ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = username;
+      ExecStart = "${applyConfig} --links-only";
+    };
+  };
+
   home-manager.users.${username} =
     { lib, ... }:
     {
@@ -112,7 +127,7 @@ in
       };
 
       home.activation.emulation = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        run ${pkgs.python3.withPackages (p: [ p.pyyaml ])}/bin/python3 ${./apply-config.py} ${spec}
+        run ${applyConfig}
       '';
     };
 }

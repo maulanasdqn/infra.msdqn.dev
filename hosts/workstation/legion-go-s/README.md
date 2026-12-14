@@ -476,7 +476,8 @@ ROM Manager, their settings and the launchers; see its README. What is left
 here from that time:
 
 - `services.flatpak.enable`, plus `flatpak-flathub.service`, which adds the
-  Flathub remote at boot, for other Flatpaks.
+  Flathub remote if it is missing, for other Flatpaks. It retries every 30
+  seconds, because the name lookup can fail early in boot.
 - `programs.appimage` with `binfmt`, so AppImages run directly.
 - "Return to Gaming Mode" on the desktop and in the app menu runs
   `steamosctl switch-to-game-mode`, the same switch SteamOS uses, so desktop

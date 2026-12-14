@@ -28,6 +28,10 @@ read-only links into the store. Home Manager's activation runs
 So a change made in an emulator's menu to a key that is in `config/` is undone
 at the next boot. To keep it, change it in `config/` and switch.
 
+At boot the SD card is mounted after that activation, so the folders and links
+on the card are handled by `emulation-links.service`, which runs each time the
+card is mounted.
+
 RetroArch is different: `config/retroarch.json` goes through the nixpkgs wrapper
 (`--appendconfig`), and the per-core overrides in `config/retroarch/` are links.
 Saving the configuration from its menu is off.

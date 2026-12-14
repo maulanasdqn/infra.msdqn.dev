@@ -124,9 +124,16 @@
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
-    serviceConfig.Type = "oneshot";
+    serviceConfig = {
+      Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
     path = [ pkgs.flatpak ];
     script = ''
+      if flatpak remotes --system --columns=name | ${pkgs.gnugrep}/bin/grep -qx flathub; then
+        exit 0
+      fi
       flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     '';
   };
