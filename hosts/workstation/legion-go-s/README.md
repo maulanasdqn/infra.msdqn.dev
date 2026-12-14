@@ -12,6 +12,7 @@ The directory is one NixOS configuration, `nixosConfigurations.legion-go-s`
 |---|---|
 | `home.nix` | The `deck` user: `modules/home/shared.nix`, the home config of every computer, plus the Game Mode shortcut and lsfg-vk |
 | `default.nix`, `hardware.nix`, `disk-config.nix` | Full NixOS, replacing SteamOS. `default.nix` imports `profiles/desktop.nix`, which every NixOS computer shares, and the Macs' Android SDK |
+| `emulation/` | Emulators, their settings and launchers; see its README |
 | `background-services.nix` | Background services that neither gaming nor herdr needs, turned off; see "Background services" |
 | `gaming.nix` and the files it imports, `pkgs/` | SteamOS's Game Mode on NixOS; see "Game Mode" |
 
@@ -468,36 +469,18 @@ tools fetch prebuilt, dynamically linked binaries (Node.js releases, Python
 builds, native npm modules) that ask for `/lib64/ld-linux-x86-64.so.2`, which
 NixOS does not have without it.
 
-### EmuDeck
+### Emulation
 
-EmuDeck is not packaged in Nix. It is installed the upstream way, and the
-system only provides what it needs:
+EmuDeck is gone since 2026-12-14. `emulation/` has the emulators, ES-DE, Steam
+ROM Manager, their settings and the launchers; see its README. What is left
+here from that time:
 
 - `services.flatpak.enable`, plus `flatpak-flathub.service`, which adds the
-  Flathub remote at boot. EmuDeck installs most emulators as user Flatpaks.
-- `programs.appimage` with `binfmt`, so the EmuDeck app, ES-DE, Steam ROM
-  Manager and the AppImage emulators in `~/Applications` run directly.
-- `jq`, `rsync`, `unzip`, `p7zip`, `zenity`, `xdg-utils`, `wget`: the tools
-  EmuDeck's backend scripts call.
+  Flathub remote at boot, for other Flatpaks.
+- `programs.appimage` with `binfmt`, so AppImages run directly.
 - "Return to Gaming Mode" on the desktop and in the app menu runs
   `steamosctl switch-to-game-mode`, the same switch SteamOS uses, so desktop
   mode goes back to Gaming Mode without logging out by hand.
-- `lsb-release`: `appimage-run` gives the AppImage a private `/etc` that does
-  not include `/etc/lsb-release`, and EmuDeck's Electron main process reads the
-  distro name with `lsb_release -a`. Without the package the lookup fails and
-  the app crashes at startup with `Cannot read properties of undefined
-  (reading 'distributorID')`.
-
-The data lives on the SD card at `/run/media/deck/SD Card 512GB/Emulation`
-(`roms`, `bios`, `saves`, `storage`, `tools`), the same path SteamOS used, so
-the existing ROMs, BIOS files and saves are picked up as they are.
-`~/.config/EmuDeck` and `~/Applications` are on the NVMe and were rebuilt
-after the reinstall.
-
-EmuDeck's backend writes `storagePath` into `settings.sh` without quotes. A
-path with spaces breaks every path variable, so `settings.json` stores it
-with the quotes included: `"\"/run/media/deck/SD Card 512GB\""`. The EmuDeck
-app rewrites `settings.json` when it runs, so check this after using it.
 
 ### Frame generation (lsfg-vk)
 

@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<ruleList>
+  <emulator name="PCSX2">
+    <rule type="staticpath">
+      <entry>@launchers@/pcsx2-qt.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="DUCKSTATION">
+    <rule type="staticpath">
+      <entry>@launchers@/duckstation.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="RPCS3">
+    <rule type="staticpath">
+      <entry>@launchers@/rpcs3.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="PPSSPP">
+    <rule type="staticpath">
+      <entry>@launchers@/ppsspp.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="MELONDS">
+    <rule type="staticpath">
+      <entry>@launchers@/melonds.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="MGBA">
+    <rule type="staticpath">
+      <entry>@launchers@/mgba.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="EDEN">
+    <rule type="staticpath">
+      <entry>@launchers@/eden.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="SHADPS4">
+    <rule type="staticpath">
+      <entry>@launchers@/shadps4.sh</entry>
+    </rule>
+  </emulator>
+  <emulator name="RETROARCH">
+    <rule type="staticpath">
+      <entry>@launchers@/retroarch.sh</entry>
+    </rule>
+  </emulator>
+  <core name="RETROARCH">
+    <rule type="corepath">
+      <entry>@cores@</entry>
+    </rule>
+  </core>
+</ruleList>

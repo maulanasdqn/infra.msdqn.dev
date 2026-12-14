@@ -10,6 +10,7 @@
     ./disk-config.nix
     ../../../modules/darwin/android.nix
     ../../../profiles/desktop.nix
+    ./emulation
     ./gaming.nix
     ./background-services.nix
   ];
@@ -119,7 +120,7 @@
   services.flatpak.enable = true;
 
   systemd.services.flatpak-flathub = {
-    description = "Add the Flathub remote for EmuDeck";
+    description = "Add the Flathub remote";
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];

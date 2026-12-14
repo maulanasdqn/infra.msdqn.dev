@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<systemList>
+  <system>
+    <name>switch</name>
+    <fullname>Nintendo Switch</fullname>
+    <path>%ROMPATH%/switch</path>
+    <extension>.nca .NCA .nro .NRO .nso .NSO .nsp .NSP .xci .XCI</extension>
+    <command label="Eden (Standalone)">%EMULATOR_EDEN% -f -g %ROM%</command>
+    <platform>switch</platform>
+    <theme>switch</theme>
+  </system>
+  <system>
+    <name>ps4</name>
+    <fullname>Sony PlayStation 4</fullname>
+    <path>%ROMPATH%/ps4/shortcuts</path>
+    <extension>.desktop</extension>
+    <command label="ShadPS4 Shortcuts (Standalone)">%EMULATOR_SHADPS4% %ROM%</command>
+    <platform>ps4</platform>
+    <theme>ps4</theme>
+  </system>
+</systemList>

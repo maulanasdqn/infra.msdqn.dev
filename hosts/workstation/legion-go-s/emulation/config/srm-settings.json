@@ -1,0 +1,26 @@
+{
+ "environmentVariables": {
+  "steamDirectory": "@home@/.steam/steam",
+  "romsDirectory": "@emulation@/roms",
+  "retroarchPath": "@emulation@/tools/launchers/retroarch.sh",
+  "raCoresDirectory": "@home@/.var/app/org.libretro.RetroArch/config/retroarch/cores",
+  "localImagesDirectory": ""
+ },
+ "previewSettings": {
+  "imageLoadStrategy": "loadLazy",
+  "retrieveCurrentSteamImages": true,
+  "disableCategories": false,
+  "deleteDisabledShortcuts": false,
+  "imageZoomPercentage": 30,
+  "hideUserAccount": false
+ },
+ "enabledProviders": [
+  "sgdb"
+ ],
+ "language": "en-US",
+ "version": 11,
+ "theme": "EmuDeck",
+ "autoKillSteam": true,
+ "autoRestartSteam": true,
+ "autoUpdate": false
+}

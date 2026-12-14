@@ -1,0 +1,7 @@
+{
+  "ROMDirectory": "@emulation@/roms",
+  "MediaDirectory": "@emulation@/tools/downloaded_media",
+  "ThemeSet": "epic-noir-revisited-es-de",
+  "Theme": "epic-noir-revisited-es-de",
+  "ApplicationUpdaterFrequency": "never"
+}
