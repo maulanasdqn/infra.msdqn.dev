@@ -83,6 +83,7 @@
 
   home.sessionVariables =
     {
+      DISABLE_AUTOUPDATER = "1";
       NPM_CONFIG_PREFIX = "$HOME/.npm-global";
       DB_SQLITE_POOL_SIZE = "4";
       N8N_RUNNERS_ENABLED = "true";

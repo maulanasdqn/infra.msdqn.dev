@@ -51,6 +51,17 @@ the udev rules and the `dialout` group from `../../nixos/mac-apps.nix`.
 `PATH`. Go's default `GOPATH` is `~/go`, so `go install` lands there without
 setting it; the Vivobook's explicit `GOPATH` was dropped for that reason.
 
+`DISABLE_AUTOUPDATER = "1"` keeps Claude Code under Nix. `cli.nix` installs it
+from the `claude-code` flake input, pinned in `flake.lock`. Left to itself,
+Claude Code's auto-updater writes a self-updating native copy to
+`~/.local/share/claude` with a launcher at `~/.local/bin/claude`. Because
+`~/.local/bin` comes before the Nix profiles on `PATH`, that native copy
+shadows the pinned one and drifts between machines — on 2026-12-14 the three
+Macs ran three different versions this way. The variable stops Claude Code
+creating or updating that native copy, so the Nix build is the `claude` that
+runs. Update it by bumping the `claude-code` input and rebuilding, not with
+`claude update`. The native installs were removed from the Macs the same day.
+
 ## `dev.nix`
 
 Imported by `../shared.nix` on every computer. Before 2026-12-11 `darwin.nix`
