@@ -184,10 +184,10 @@
       enable = true;
       lfs.enable = true;
     };
-    gnupg.agent = {
-      enable = true;
-      enableSSHSupport = true;
-    };
+    gnupg.agent.enable = true;
+    # OpenSSH's agent, not gpg-agent: gpg-agent asks for a new passphrase in a
+    # pinentry dialog for every key AddKeysToAgent hands it, which stalls git.
+    ssh.startAgent = true;
   };
 
   services.printing.enable = true;
