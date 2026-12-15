@@ -7,7 +7,7 @@ was `skylalaptop` while it ran Windows.
 | File | What |
 |---|---|
 | `default.nix` | Host config: KDE Plasma, never sleeps |
-| `peripherals.nix` | This laptop's touchpad, microphone and fingerprint reader |
+| `peripherals.nix` | This laptop's touchpad, microphone, battery limit and fingerprint reader |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
 | `install.sh` | Wipes the NVMe and installs this host from the NixOS installer |
@@ -26,6 +26,10 @@ Settings for this laptop's own hardware. They lived in
 - **Microphone.** `alc256-mic-route` is a user service that points the
   ALC256 capture at the headset mic port, sets 50% gain with no mic boost, and
   makes the RNNoise source from `profiles/workstation.nix` the default input.
+- **Battery.** `battery-charge-limit.service` stops charging at 80% at every
+  boot, because the laptop stays plugged in. For a full charge before a trip:
+  `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`
+  (back to 80 at the next boot).
 - **Fingerprint.** `fprintd` is on and `sudo` accepts a finger. `login` would
   too, but `default.nix` forces it off. hyprlock accepts a finger when
   `enableTilingWM` is on.

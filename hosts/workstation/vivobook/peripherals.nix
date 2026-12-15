@@ -64,6 +64,24 @@
     };
   };
 
+  # asus_wmi adds the threshold file some time after BAT0 appears, so wait for it.
+  systemd.services.battery-charge-limit = {
+    description = "Stop charging the battery at 80%";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      f=/sys/class/power_supply/BAT0/charge_control_end_threshold
+      for _ in $(seq 30); do
+        [ -e "$f" ] && break
+        sleep 1
+      done
+      echo 80 > "$f"
+    '';
+  };
+
   services.fprintd.enable = true;
 
   security.pam.services = {
