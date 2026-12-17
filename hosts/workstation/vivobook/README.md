@@ -30,6 +30,11 @@ Settings for this laptop's own hardware. They lived in
   boot, because the laptop stays plugged in. For a full charge before a trip:
   `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`
   (back to 80 at the next boot).
+  While the charge is above the limit the laptop runs from the battery even
+  with the charger plugged in, and the firmware holds the CPU at about 0.86 GHz
+  under full load. It ends by itself once the battery is down to 80%: all
+  cores then hold 3.0 GHz at 26 W and 92 °C (measured 2026-12-15). The
+  `performance` power profile gave the same all-core clock as `balanced`.
 - **Fingerprint.** `fprintd` is on and `sudo` accepts a finger. `login` would
   too, but `default.nix` forces it off. hyprlock accepts a finger when
   `enableTilingWM` is on.
