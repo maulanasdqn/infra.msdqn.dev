@@ -11,6 +11,7 @@
     ./hardware.nix
     ./disk-config.nix
     ./peripherals.nix
+    ./k8s.nix
     ../../../profiles/workstation.nix
   ];
 

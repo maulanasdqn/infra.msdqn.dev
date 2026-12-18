@@ -7,6 +7,7 @@ was `skylalaptop` while it ran Windows.
 | File | What |
 |---|---|
 | `default.nix` | Host config: KDE Plasma, never sleeps |
+| `k8s.nix` | Kubernetes lab: three RKE2 nodes in microvm.nix VMs |
 | `peripherals.nix` | This laptop's touchpad, microphone, battery limit and fingerprint reader |
 | `hardware.nix` | Kernel modules and parameters |
 | `disk-config.nix` | disko layout; `install.sh` formats the disk from it |
@@ -38,6 +39,52 @@ Settings for this laptop's own hardware. They lived in
 - **Fingerprint.** `fprintd` is on and `sudo` accepts a finger. `login` would
   too, but `default.nix` forces it off. hyprlock accepts a finger when
   `enableTilingWM` is on.
+
+## Kubernetes lab (`k8s.nix`)
+
+A three-node RKE2 cluster to practise deploying on, added 2026-12-18. Each
+node is a NixOS VM declared with [microvm.nix](https://github.com/microvm-nix/microvm.nix)
+(flake input `microvm`, passed to this host through `mkWorkstation`'s
+`modules`), runs QEMU and starts at boot.
+
+| VM | IP | RKE2 role | vCPU | RAM |
+|---|---|---|---|---|
+| `k8s-cp1` | 10.77.0.11 | server (control plane, etcd) | 4 | 8 GB |
+| `k8s-w1` | 10.77.0.12 | agent | 4 | 6 GB |
+| `k8s-w2` | 10.77.0.13 | agent | 4 | 6 GB |
+
+- **Network.** systemd-networkd makes the `br-k8s` bridge (10.77.0.1/24) and
+  attaches the VMs' tap interfaces; NetworkManager leaves both alone. Inside a VM
+  networkd configures only the NIC with the VM's MAC: matching every ethernet
+  link also caught the CNI's veth interfaces and cut the node off. The host
+  NATs the subnet out and trusts the bridge in its firewall. The VMs have no
+  firewall of their own and are reachable from this host and the tailnet.
+- **State.** The root filesystem of a VM is a tmpfs. `/var` (40 GB) and
+  `/etc/rancher` (the node password RKE2 joins with) are sparse images in
+  `/var/lib/microvms/<vm>/`. The machine-id is derived from the VM's name, so
+  a node keeps its identity across restarts.
+- **Join token.** `k8s-token.service` writes a random token once to
+  `/var/lib/microvms/k8s-shared/token`, a directory every VM mounts at `/k8s`.
+  It is not in this repo. `k8s-cp1` writes its kubeconfig to the same place.
+- **Ingress.** RKE2 1.36 ships Traefik (`rke2-traefik`) as its ingress controller.
+- **kubectl.** `k8s-kubeconfig` copies that kubeconfig to `~/.kube/config`,
+  pointed at 10.77.0.11, with the context, cluster and user renamed from
+  RKE2's `default` to `vivobook-rke2` so it merges with other kubeconfigs.
+  `k9s` and `helm` are installed.
+- **From the tailnet.** The laptop advertises `10.77.0.0/24` as a Tailscale
+  subnet route (`useRoutingFeatures = "server"`), like raspi does for the home
+  LAN. The route needs a one-time approval in the admin console. The Macs and
+  phones accept routes by default; a Linux client needs `--accept-routes`,
+  which on a machine at home also pulls in raspi's `192.168.88.0/24`.
+  `nixos-rebuild switch` does not rerun `tailscaled-set.service`; a changed
+  flag applies at the next boot or after `sudo systemctl restart
+  tailscaled-set`.
+- **SSH.** `ssh root@10.77.0.11` (or `.12`, `.13`) with the keys in
+  `sshKeys`.
+
+Stop or start a node to practise failures: `sudo systemctl stop
+microvm@k8s-w1`. To start over from an empty cluster, stop the three
+`microvm@` units and delete `/var/lib/microvms/k8s-*` (the token included).
 
 ## FnLock default
 

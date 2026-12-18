@@ -129,9 +129,10 @@ in
       host,
       username,
       enableTilingWM,
+      modules ? [ ],
     }:
     mkNixos {
-      inherit host;
+      inherit host modules;
       machineArgs = args // {
         inherit username enableTilingWM;
       };

@@ -83,6 +83,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/22063fc099ec9ad8357d7f8f6e6248a0400680d3";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -154,6 +159,7 @@
             host = ./hosts/workstation/vivobook;
             username = config.workstationVivobookUsername;
             enableTilingWM = config.workstationVivobookEnableTilingWM;
+            modules = [ inputs.microvm.nixosModules.host ];
           };
 
           ${config.workstationPcHostname} = mkWorkstation {
